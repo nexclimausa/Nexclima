@@ -74,6 +74,48 @@ if (dd) {
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.classList.contains('open')) { setDd(false); ddBtn.focus(); } });
 }
 
+// ---------- Aviso de cookies y Google Analytics (solo si hay ID en site.ga4) ----------
+// gtag.js no se descarga hasta que el visitante pulsa «Accept». La elección se recuerda en este navegador.
+if (window.GA4) {
+  const KEY = 'nx-cookies';
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const save = (v) => { try { localStorage.setItem(KEY, v); } catch { /* sin almacenamiento: se volverá a preguntar */ } };
+  let loaded = false;
+  const loadGa = () => {
+    if (loaded) return; loaded = true;
+    const s = d.createElement('script');
+    s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(window.GA4)}`;
+    d.head.appendChild(s);
+    window.gtag('js', new Date());
+    window.gtag('config', window.GA4);
+  };
+  let bar = null;
+  const ask = () => {
+    if (bar) return;
+    bar = d.createElement('div');
+    bar.className = 'cookie-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Cookie notice');
+    bar.innerHTML = '<p>We use Google Analytics cookies to see how visitors use our site. <a href="/privacy-policy/">Privacy</a></p><div><button type="button" class="btn btn-ghost" data-c="denied">Decline</button><button type="button" class="btn btn-sun" data-c="granted">Accept</button></div>';
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      save(b.dataset.c);
+      if (b.dataset.c === 'granted') loadGa();
+      bar.remove(); bar = null;
+    });
+    d.body.appendChild(bar);
+  };
+  const choice = read();
+  if (choice === 'granted') loadGa();
+  else if (choice !== 'denied') addEventListener('load', () => setTimeout(ask, 1200), { once: true });
+  d.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-cookie-settings]')) return;
+    e.preventDefault();
+    // Si ya había aceptado y ahora rechaza, la página se recarga sin Google Analytics.
+    if (loaded) { save('denied'); location.reload(); } else ask();
+  });
+}
+
 // ---------- Medición de clics ----------
 d.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]');

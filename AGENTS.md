@@ -63,6 +63,11 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
   de problemas o ciudades, se cambian en `src/data.mjs` y el filtro las usa solas.
 - Para probar el filtro tras tocarlo: llama a la función con leads buenos y malos y comprueba que solo pasan los buenos.
 
+## Google Analytics y cookies
+- `ga4` en `src/data.mjs` (ID `G-…`). Vacío = no se carga nada de Google ni sale aviso. Con ID, `src/app.js` muestra un
+  aviso de cookies y **solo carga gtag.js si el visitante pulsa «Accept»**; «Cookie settings» en el pie permite cambiarlo.
+  No cargues Analytics, píxeles ni etiquetas de anuncios sin pasar por ese permiso.
+
 ## Antes de dar un cambio por terminado
 1. `npm run build` sin errores.
 2. Mira las páginas afectadas en local a ancho de ordenador (1440 px) y de móvil (390 px): nada cortado, nada fuera

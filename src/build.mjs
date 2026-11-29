@@ -187,7 +187,9 @@ const animBoot = `<script>(function(d){if(!matchMedia('(prefers-reduced-motion: 
 function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '' }) {
   const canonical = abs(slug);
   const graph = { '@context': 'https://schema.org', '@graph': [business, { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#business` } }, ...ld] };
-  const ga = site.ga4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${site.ga4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${site.ga4}');</script>` : '';
+  // Google Analytics 4 solo con permiso: aquí solo se deja el ID y una cola vacía. src/app.js muestra el aviso de cookies
+  // y carga gtag.js únicamente si el visitante pulsa «Accept». Sin ID (site.ga4 vacío) no hay aviso ni nada de Google.
+  const ga = site.ga4 ? `<script>window.GA4=${JSON.stringify(site.ga4)};window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}</script>` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -237,9 +239,9 @@ ${body}
       <p><strong style="color:#fff">${esc(site.legalName)}</strong><br>${esc(site.street)}<br>${esc(site.city)}, ${site.region} ${site.zip}<br><a href="${site.phoneHref}" data-loc="footer">${site.phone}</a><br><a href="mailto:${site.email}">${site.email}</a></p>
       ${site.hoursConfirmed ? `<p>${site.hours.map((h) => `${h.days}: ${h.time}`).join('<br>')}</p>` : ''}
     </div>
-    <div><h3>Services</h3><ul>${services.map((s) => `<li><a href="${url(s.slug)}">${s.nav}</a></li>`).join('')}<li><a href="/hvac-services/">All HVAC services</a></li></ul></div>
-    <div><h3>Service areas</h3><ul>${cities.map((c) => `<li><a href="${url(c.slug)}">HVAC in ${c.name}</a></li>`).join('')}</ul></div>
-    <div><h3>Company</h3><ul><li><a href="/about-us/">About us</a></li><li><a href="/contact-us/">Contact</a></li>${specialsConfirmed ? '<li><a href="/specials/">Specials</a></li>' : ''}<li><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google reviews</a></li><li><a href="${site.social.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.social.instagram}" rel="noopener">Instagram</a></li><li><a href="/privacy-policy/">Privacy policy</a></li></ul></div>
+    <div><p class="foot-h">Services</p><ul>${services.map((s) => `<li><a href="${url(s.slug)}">${s.nav}</a></li>`).join('')}<li><a href="/hvac-services/">All HVAC services</a></li></ul></div>
+    <div><p class="foot-h">Service areas</p><ul>${cities.map((c) => `<li><a href="${url(c.slug)}">HVAC in ${c.name}</a></li>`).join('')}</ul></div>
+    <div><p class="foot-h">Company</p><ul><li><a href="/about-us/">About us</a></li><li><a href="/contact-us/">Contact</a></li>${specialsConfirmed ? '<li><a href="/specials/">Specials</a></li>' : ''}<li><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google reviews</a></li><li><a href="${site.social.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.social.instagram}" rel="noopener">Instagram</a></li><li><a href="/privacy-policy/">Privacy policy</a></li>${site.ga4 ? '<li><a href="#cookies" data-cookie-settings>Cookie settings</a></li>' : ''}</ul></div>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} ${esc(site.legalName)}. All rights reserved.</span><span>Residential HVAC only · Based in ${esc(site.city)}, Tennessee · Proudly serving 8 Middle Tennessee cities</span></div>
 </div></footer>
@@ -337,13 +339,13 @@ ${assurance()}
 </div></section>
 ${faqBlock(homeFaq)}
 ${ctaBand()}`;
-  add('', layout({ slug: '', heroImg: 'hero', title: 'Heating & AC Repair in Middle Tennessee | NexClima HVAC', desc: `Residential HVAC repair, tune-ups and replacement in ${cityText}, TN. Local La Vergne team. Call ${site.phone} or book online.`, body, ld: [faqLd(homeFaq), { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url + '/', name: 'NexClima' }] }), { priority: '1.0' });
+  add('', layout({ slug: '', heroImg: 'hero', title: 'Heating & AC Repair in Middle Tennessee | NexClima HVAC', desc: `Same-day heating & AC repair, tune-ups and new systems for homes in Nashville, Murfreesboro, Smyrna & La Vergne, TN. ${site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic. ` : ''}Call ${site.phone}.`, body, ld: [faqLd(homeFaq), { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url + '/', name: 'NexClima' }] }), { priority: '1.0' });
 }
 
 // ---------- Hub de servicios ----------
 add('hvac-services', layout({
   slug: 'hvac-services', heroImg: 'hero', title: 'Residential HVAC Services in Middle Tennessee | NexClima',
-  desc: `AC repair, heating repair, tune-ups and HVAC replacement for homes in ${cityText}. Call ${site.phone}.`,
+  desc: `AC repair, heating repair, tune-ups and HVAC replacement for Middle Tennessee homes, from La Vergne to Nashville. Call ${site.phone}.`,
   ld: [crumbsLd([['Home', ''], ['HVAC services', 'hvac-services']])],
   body: `${hero({ crumbs: '<a href="/">Home</a> / HVAC services', h1: 'Residential HVAC services', lead: 'Repair, maintenance and replacement for central air conditioners, heat pumps and furnaces, for homes across Middle Tennessee.', ticks: ['Homes only: houses, townhomes and condos', 'All major brands', 'The price explained before work starts'] })}
   ${quoteBar()}
@@ -474,7 +476,7 @@ add('privacy-policy', layout({
   body: `<section class="sec"><div class="wrap prose"><h1>Privacy policy</h1>
   <p>When you contact NexClima by phone, text, WhatsApp, email or our online form, we collect the details you give us (such as your name, phone number, city and the problem with your system) only to respond to your request and schedule service.</p>
   <p>We do not sell or rent your information. We share it only with the people at NexClima who need it to help you, and with service providers that host this website and deliver form messages.</p>
-  <p>This website may use analytics cookies to understand how visitors use it, for example which pages lead to a call or a form request. You can block cookies in your browser settings.</p>
+  <p>${site.ga4 ? 'With your permission, this website uses Google Analytics cookies to understand how visitors use it, for example which pages lead to a call or a form request. They load only after you click “Accept” in the cookie notice, and you can change your choice at any time with “Cookie settings” at the bottom of any page.' : 'This website does not use analytics or advertising cookies.'}</p>
   <p>To ask us to update or delete your information, call <a href="${site.phoneHref}">${site.phone}</a> or email <a href="mailto:${site.email}">${site.email}</a>.</p>
   <p>${esc(site.legalName)}, ${esc(site.street)}, ${esc(site.city)}, ${site.region} ${site.zip}.</p></div></section>`,
 }), { priority: '0.2' });
