@@ -26,11 +26,11 @@ await esbuild.build({ entryPoints: [join(root, 'src/app.js')], bundle: true, min
 const jsVer = createHash('sha1').update(readFileSync(join(out, 'app.js'))).digest('hex').slice(0, 10);
 
 // ¿Producción o pruebas? La web se publica en Cloudflare (Workers Builds pone WORKERS_CI=1 y WORKERS_CI_BRANCH).
-// Es producción solo la rama main y solo cuando el dominio real ya está conectado: entonces se pone la variable de
-// build SITE_LIVE=1 en Cloudflare. Todo lo demás (la dirección workers.dev, ramas y vistas previas) sale con noindex
-// para que Google no lo indexe. Fuera de Cloudflare (build en local) se genera la versión de producción.
+// La rama main es producción (nexclima.us, indexable). Las demás ramas y vistas previas salen con noindex para que
+// Google no las indexe. SITE_LIVE=0 como variable de build fuerza noindex también en main (por si hiciera falta).
+// Fuera de Cloudflare (build en local) se genera la versión de producción.
 const onCloudflare = process.env.WORKERS_CI === '1';
-const isProd = !onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && process.env.SITE_LIVE === '1');
+const isProd = !onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && process.env.SITE_LIVE !== '0');
 const staging = !isProd;
 
 const xmas = site.season === 'christmas';
@@ -83,6 +83,7 @@ const I = {
   star: '<path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9Z"/>',
   chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5Z"/>',
   menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6.5V12l3.5 2"/>',
   ok: '<circle cx="12" cy="12" r="10"/><path class="draw" d="m7 12.5 3.2 3.2L17 9"/>',
 };
@@ -177,10 +178,11 @@ const crumbsLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items
 const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 // ---------- Plantilla ----------
-const navItems = [
-  ['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug],
-  ['Service Areas', 'service-areas'], ...(specialsConfirmed ? [['Specials', 'specials']] : []), ['About', 'about-us'], ['Contact', 'contact-us'],
-];
+// Menú superior: «Services» (desplegable con los 4 servicios), zonas y ofertas. About y Contact van en el pie;
+// el teléfono y «Book service» ya están en la cabecera. En el móvil, el menú muestra los servicios en lista.
+const navServices = [['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug]];
+const navItems = [['Service Areas', 'service-areas'], ...(specialsConfirmed ? [['Specials', 'specials']] : [])];
+const navLink = (n, s, slug) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`;
 const animBoot = `<script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('anim');setTimeout(function(){if(!window.__m)d.classList.remove('anim')},2500)}})(document.documentElement)</script>`;
 function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '' }) {
   const canonical = abs(slug);
@@ -216,7 +218,11 @@ ${ga}
 <div class="topbar"><div class="wrap"><span class="hide-s">Residential heating &amp; cooling · ${cityText.replace(' and ', ' &amp; ')}</span><span class="topbar-r">${xmas ? '<span class="xmas-hi">Happy holidays</span>' : ''}<a href="${site.phoneHref}" data-loc="topbar">Call ${site.phone}</a></span></div></div>
 <header class="site-head"><div class="wrap">
   <a class="logo" href="/" aria-label="NexClima home">${logoImg()}${xmas ? santaHat : ''}</a>
-  <nav class="nav" id="nav" aria-label="Main">${navItems.map(([n, s]) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+  <nav class="nav" id="nav" aria-label="Main">
+    <div class="nav-dd${navServices.some(([, s]) => s === slug) ? ' current' : ''}"><button type="button" class="nav-dd-btn" aria-expanded="false" aria-controls="nav-svc">Services${icon('chev')}</button>
+      <div class="nav-dd-menu" id="nav-svc">${navServices.map(([n, s]) => navLink(n, s, slug)).join('')}</div></div>
+    ${navItems.map(([n, s]) => navLink(n, s, slug)).join('')}
+  </nav>
   <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header">${icon('phone')}<span>${site.phone}</span></a>${book('Book service')}</div>
   <button class="menu-btn" aria-controls="nav" aria-expanded="false" aria-label="Open menu">${icon('menu')}</button>
 </div></header>

@@ -64,6 +64,16 @@ if (btn && nav) {
   nav.addEventListener('click', (e) => { if (e.target.closest('a') && nav.classList.contains('open')) btn.click(); });
 }
 
+// ---------- Desplegable «Services» (ordenador): tocar o pulsar el botón lo abre; fuera o Esc lo cierra ----------
+const dd = d.querySelector('.nav-dd');
+if (dd) {
+  const ddBtn = dd.querySelector('.nav-dd-btn');
+  const setDd = (v) => { dd.classList.toggle('open', v); ddBtn.setAttribute('aria-expanded', String(v)); };
+  ddBtn.addEventListener('click', () => setDd(!dd.classList.contains('open')));
+  d.addEventListener('click', (e) => { if (!dd.contains(e.target)) setDd(false); });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.classList.contains('open')) { setDd(false); ddBtn.focus(); } });
+}
+
 // ---------- Medición de clics ----------
 d.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href]');

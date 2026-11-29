@@ -23,11 +23,11 @@ unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa uno
 - **URLs del sitio actual conservadas** (servicios y La Vergne), así no se pierde posicionamiento.
 
 ## Pruebas sin indexar
-Solo es producción el build de `main` con la variable de build `SITE_LIVE=1` en Cloudflare (se pone cuando nexclima.us
-ya está conectado). Todo lo demás (nexclima.nexclima-usa.workers.dev, ramas y vistas previas) sale con `robots.txt`
-«Disallow: /», cabecera `X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex,nofollow">`.
-Al conectar el dominio: pon `SITE_LIVE=1` (Settings → Builds → Variables), vuelve a publicar y desactiva la dirección
-workers.dev (Settings → Domains & Routes) para no tener la web duplicada.
+Desde el 29-11-2026 la web está publicada en https://nexclima.us (Cloudflare). El build de `main` es producción e
+indexable. Las demás ramas y vistas previas salen con `robots.txt` «Disallow: /», cabecera
+`X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex,nofollow">`. Si alguna vez hiciera falta
+ocultar también `main` a Google, pon la variable de build `SITE_LIVE=0` en Cloudflare y vuelve a publicar.
+La dirección workers.dev debe estar desactivada (Settings → Domains & Routes) para no tener la web duplicada.
 
 ## Decoración de temporada
 `season` en `src/data.mjs`: con `'christmas'` se ven luces navideñas colgando bajo el menú (se ocultan al bajar por

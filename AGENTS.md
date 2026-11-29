@@ -18,8 +18,8 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
   empaqueta en `dist/app.js`.
 - `src/lead-rules.mjs` + `worker/lead.js`: filtro anti-spam del formulario (ver abajo). `worker/index.js` es la entrada
   del Worker: sirve `dist/` y solo `/api/*` pasa por el código.
-- Indexación: la web solo es indexable en `main` con la variable de build `SITE_LIVE=1` (se pone al conectar el
-  dominio real). La dirección workers.dev, ramas y vistas previas salen con noindex.
+- Indexación: la rama `main` es producción (https://nexclima.us, indexable). Las demás ramas y vistas previas salen con
+  noindex. La dirección workers.dev debe estar desactivada en Cloudflare para no duplicar la web.
 - `img-src/`: imágenes originales. `public/img/`: versiones WebP optimizadas que usa la web. `public/` se copia tal cual.
 - `dist/`: salida generada. **No se edita a mano ni se sube** (Cloudflare la genera).
 
