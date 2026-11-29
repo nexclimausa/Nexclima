@@ -1,0 +1,17 @@
+// Configuración del Worker de Cloudflare (la web publicada). Build: `npm run build` · Deploy: `npx wrangler deploy`.
+{
+  "name": "nexclima",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Correo que recibe los leads. La clave de Resend NO va aquí: es un secreto en Cloudflare (RESEND_API_KEY).
+  "vars": { "LEAD_TO": "nexclima.usa@gmail.com" },
+  // No borrar las variables puestas a mano en el panel de Cloudflare al publicar.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

@@ -1,16 +1,16 @@
-// Cloudflare Pages: recibe el formulario de la web (POST /api/lead), descarta el spam con las mismas reglas
+// Cloudflare Worker: recibe el formulario de la web (POST /api/lead), descarta el spam con las mismas reglas
 // de siempre (src/lead-rules.mjs) y envía cada lead bueno por correo con Resend a LEAD_TO.
-// Variables en Cloudflare (Settings → Variables and Secrets): RESEND_API_KEY (secreto), LEAD_TO y,
-// opcional, LEAD_WEBHOOK_URL. Los envíos sospechosos reciben la misma respuesta que los buenos.
+// RESEND_API_KEY va como secreto en Cloudflare (Settings → Variables and Secrets). LEAD_TO está en wrangler.jsonc.
+// Opcional: LEAD_WEBHOOK_URL. Los envíos sospechosos reciben la misma respuesta que los buenos.
 
-import { check, normalizePhone } from '../../src/lead-rules.mjs';
-import { issues, cities } from '../../src/data.mjs';
+import { check, normalizePhone } from '../src/lead-rules.mjs';
+import { issues, cities } from '../src/data.mjs';
 
 const LISTS = { issues: new Set(issues), cities: new Set(['', ...cities.map((c) => c.name), 'Other']) };
 const fmtPhone = (d) => `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export async function onRequestPost({ request, env }) {
+export async function handleLead(request, env) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
   const ok = () => (wantsJson
     ? Response.json({ ok: true })

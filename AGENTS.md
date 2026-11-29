@@ -16,9 +16,10 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 - `src/app.js`: comportamiento y animaciones con **Motion** (`motion/mini` + `inView`), formulario y reservas. esbuild lo
   empaqueta en `dist/app.js`.
 - `src/lead-rules.mjs` + `netlify/functions/lead.mjs`: filtro anti-spam del formulario (ver abajo).
-- Mudanza a **Cloudflare Pages** en curso: allí el formulario lo recibe `functions/api/lead.js` (mismas reglas) y envía
-  el lead por correo con Resend (`RESEND_API_KEY`, `LEAD_TO`). En Cloudflare, `nexclima.pages.dev` sale con noindex hasta
-  que el dominio real esté conectado y se ponga la variable `SITE_LIVE=1`. Si cambias el formulario, cambia las dos funciones.
+- Mudanza a **Cloudflare** (Worker `nexclima`, config en `wrangler.jsonc`) en curso: sirve `dist/` y el formulario lo
+  recibe `worker/lead.js` (mismas reglas), que envía el lead por correo con Resend (secreto `RESEND_API_KEY`; `LEAD_TO` en
+  `wrangler.jsonc`). La dirección workers.dev sale con noindex hasta conectar el dominio real y poner la variable de build
+  `SITE_LIVE=1`. Si cambias el formulario, cambia también `netlify/functions/lead.mjs` mientras siga Netlify.
 - `img-src/`: imágenes originales. `public/img/`: versiones WebP optimizadas que usa la web. `public/` se copia tal cual.
 - `dist/`: salida generada. **No se edita a mano ni se sube** (Netlify la genera).
 
