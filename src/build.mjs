@@ -500,7 +500,7 @@ writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
   : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n`);
-writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
+writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n/favicon.ico  /favicon.png  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
 
 // llms.txt: resumen en texto para buscadores con IA (ChatGPT, Perplexity, Claude…). Solo datos de data.mjs.
 writeFileSync(join(out, 'llms.txt'), `# ${site.name}

@@ -55,7 +55,7 @@ Nada de esto se muestra hasta que tenga un valor real:
 4. ~~Horario~~: hecho (lunes a sábado, 8:00-17:00, igual que en Google).
 5. ~~Ofertas vigentes~~: hecho (28-11-2026, sin fecha de caducidad). /specials/ sale en el menú y en el sitemap.
 6. Correo con dominio propio (service@nexclima.us) en lugar del Gmail.
-7. ID de GA4 (`ga4`).
+7. ~~ID de GA4~~: hecho (`G-BLWEVMB46S`, 29-11-2026). Solo se carga si el visitante acepta las cookies.
 8. Fotos: ya se usan las de NexClima («Imagenes a Usar», con nombres descriptivos en `img-src/`). La del técnico junto al equipo es real; el resto son de ambientación hechas con IA (a las que tenían marca de agua se les recorta abajo en `src/images.mjs`).
 9. Que se explique el precio antes de empezar cualquier trabajo (aparece en los puntos destacados).
 10. ~~Financiación~~: hecho (28-11-2026, «Financing options available» en la portada junto a la garantía). Sin entidad, TAE, cuotas ni plazos hasta tener el dato real.

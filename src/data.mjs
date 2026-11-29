@@ -32,7 +32,7 @@ export const site = {
   // Housecall Pro: widget de reservas online (identificador público, ya visible en la web actual).
   hcp: { token: '24d4fbcb0c6c4212a1c0480e124b8689', org: 'Nexclima-Inc' },
   // ID de Google Analytics 4 (G-XXXX). Vacío = no se carga nada.
-  ga4: '',
+  ga4: 'G-BLWEVMB46S',
   // Decoración de temporada (temporal). 'christmas' = adornos de Navidad; null = web normal. Quítalo en enero.
   season: 'christmas',
   // --- Pruebas de confianza: solo se muestran si tienen valor (nunca inventar) ---
