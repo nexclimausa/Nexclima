@@ -13,5 +13,8 @@
   "vars": { "LEAD_TO": "nexclima.usa@gmail.com" },
   // No borrar las variables puestas a mano en el panel de Cloudflare al publicar.
   "keep_vars": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Vistas previas de PR (`wrangler preview`). Vacío = valores por defecto. Ojo: las previews NO heredan "vars" ni
+  // secretos de arriba, así que el formulario de una preview no envía correos de leads (solo producción los envía).
+  "previews": {}
 }

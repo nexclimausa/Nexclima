@@ -187,7 +187,7 @@
   .proof .item { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--navy) }
   a.item-offer { text-decoration: none; border-radius: 12px; transition: transform .3s var(--ease) }
   a.item-offer svg { color: var(--sun-d) }
-  a.item-offer span span { color: var(--ice); font-weight: 600 }
+  a.item-offer span span { color: #1b6fcc; font-weight: 600 } /* azul de marca algo más oscuro: contraste 5.0:1 sobre blanco (WCAG AA) */
   a.item-offer:hover { transform: translateY(-2px) }
   .proof svg { width: 26px; height: 26px; color: var(--ice); flex: none }
   .proof b { display: block; font-size: 1.1rem }
