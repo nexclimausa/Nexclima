@@ -25,20 +25,13 @@ await esbuild.build({ entryPoints: [join(root, 'src/app.js')], bundle: true, min
 // Versión del JS en la URL (/app.js?v=…): cada cambio obliga al navegador a descargar el nuevo, sin esperar a que caduque la caché.
 const jsVer = createHash('sha1').update(readFileSync(join(out, 'app.js'))).digest('hex').slice(0, 10);
 
-// ¿Producción o pruebas? En Netlify, URL es el dominio principal del sitio y CONTEXT el tipo de despliegue.
-// Solo es producción el despliegue de «main» servido en el dominio real (site.url). Todo lo demás
-// (nexclima.netlify.app sin dominio propio, vistas previas de PR, ramas) sale con noindex para que Google no lo indexe.
-// Fuera de Netlify (build en local) se genera la versión de producción.
-// En Cloudflare (Workers Builds pone WORKERS_CI=1) es producción solo la rama main y solo cuando el dominio real ya está
-// conectado: entonces se pone la variable de build SITE_LIVE=1. Hasta entonces, la dirección workers.dev sale con noindex.
-const onNetlify = process.env.NETLIFY === 'true';
-const onCloudflare = process.env.WORKERS_CI === '1' || process.env.CF_PAGES === '1';
-const isProd = onCloudflare
-  ? (process.env.WORKERS_CI_BRANCH || process.env.CF_PAGES_BRANCH) === 'main' && process.env.SITE_LIVE === '1'
-  : !onNetlify || (process.env.CONTEXT === 'production' && (process.env.URL || '').replace(/\/$/, '') === site.url);
+// ¿Producción o pruebas? La web se publica en Cloudflare (Workers Builds pone WORKERS_CI=1 y WORKERS_CI_BRANCH).
+// Es producción solo la rama main y solo cuando el dominio real ya está conectado: entonces se pone la variable de
+// build SITE_LIVE=1 en Cloudflare. Todo lo demás (la dirección workers.dev, ramas y vistas previas) sale con noindex
+// para que Google no lo indexe. Fuera de Cloudflare (build en local) se genera la versión de producción.
+const onCloudflare = process.env.WORKERS_CI === '1';
+const isProd = !onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && process.env.SITE_LIVE === '1');
 const staging = !isProd;
-// Con el dominio real activo, el subdominio de Netlify redirige al dominio real (evita contenido duplicado).
-const netlifyHost = process.env.SITE_NAME ? `https://${process.env.SITE_NAME}.netlify.app` : '';
 
 const xmas = site.season === 'christmas';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -495,19 +488,13 @@ for (const p of pages) {
 writeFileSync(join(out, '404.html'), layout({ slug: '404', title: 'Page not found | NexClima', desc: 'Page not found.', noindex: true,
   body: `<section class="sec"><div class="wrap prose"><h1>We couldn’t find that page</h1><p>Need heating or AC help? Call <a href="${site.phoneHref}">${site.phone}</a> or start from our <a href="/">home page</a>.</p></div></section>` }));
 
-// Formulario oculto para que Netlify registre «lead-verified» (la función reenvía aquí los leads buenos).
-mkdirSync(join(out, 'forms'), { recursive: true });
-writeFileSync(join(out, 'forms/lead-verified.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Form</title></head><body>
-<form name="lead-verified" method="POST" data-netlify="true" hidden>
-${['subject', 'issue', 'name', 'phone', 'city', 'page', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid'].map((n) => `<input name="${n}">`).join('')}
-</form></body></html>`);
 
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.sitemap).map((p) => `<url><loc>${abs(p.slug)}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
-  : `User-agent: *\nAllow: /\nDisallow: /thank-you/\nDisallow: /forms/\n\nSitemap: ${site.url}/sitemap.xml\n`);
+  : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n`);
-writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n${isProd && netlifyHost ? `${netlifyHost}/*  ${site.url}/:splat  301!\n` : ''}`);
+writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n`);
 
 console.log(`OK: ${pages.length + 1} páginas en dist/${staging ? ' · PRUEBAS (noindex)' : ''} · CSS ${Math.round(css.length / 1024)} KB · JS ${Math.round(readFileSync(join(out, 'app.js')).length / 1024)} KB`);

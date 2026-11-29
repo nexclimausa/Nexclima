@@ -1,4 +1,4 @@
-// Reglas anti-spam compartidas: las usan el navegador (src/app.js) y el servidor (netlify/functions/lead.mjs).
+// Reglas anti-spam compartidas: las usan el navegador (src/app.js) y el servidor (worker/lead.js).
 
 export function normalizePhone(raw) {
   let d = String(raw || '').replace(/\D/g, '');

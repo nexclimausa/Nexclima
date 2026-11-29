@@ -8,20 +8,20 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 - Muchos de los que editan no son técnicos: explica en frases cortas qué vas a cambiar y enséñalo antes de publicar.
 
 ## Cómo está hecho
-- Sitio estático generado con Node, sin WordPress ni framework. Se publica en **Netlify** desde GitHub (rama `main`).
+- Sitio estático generado con Node, sin WordPress ni framework. Se publica en **Cloudflare** (Worker `nexclima`, config en `wrangler.jsonc`)
+  desde GitHub (rama `main`).
 - `src/data.mjs`: **todos los datos y textos** (negocio, servicios, ciudades, reseñas, FAQ, ofertas). Casi cualquier
   cambio de contenido se hace aquí.
 - `src/build.mjs`: plantillas de las páginas, schema (JSON-LD), sitemap, robots, cabeceras y redirecciones.
 - `src/styles.css`: estilos con **Tailwind CSS v4** (entrada de Tailwind; el CSS final se mete en cada página).
 - `src/app.js`: comportamiento y animaciones con **Motion** (`motion/mini` + `inView`), formulario y reservas. esbuild lo
   empaqueta en `dist/app.js`.
-- `src/lead-rules.mjs` + `netlify/functions/lead.mjs`: filtro anti-spam del formulario (ver abajo).
-- Mudanza a **Cloudflare** (Worker `nexclima`, config en `wrangler.jsonc`) en curso: sirve `dist/` y el formulario lo
-  recibe `worker/lead.js` (mismas reglas), que envía el lead por correo con Resend (secreto `RESEND_API_KEY`; `LEAD_TO` en
-  `wrangler.jsonc`). La dirección workers.dev sale con noindex hasta conectar el dominio real y poner la variable de build
-  `SITE_LIVE=1`. Si cambias el formulario, cambia también `netlify/functions/lead.mjs` mientras siga Netlify.
+- `src/lead-rules.mjs` + `worker/lead.js`: filtro anti-spam del formulario (ver abajo). `worker/index.js` es la entrada
+  del Worker: sirve `dist/` y solo `/api/*` pasa por el código.
+- Indexación: la web solo es indexable en `main` con la variable de build `SITE_LIVE=1` (se pone al conectar el
+  dominio real). La dirección workers.dev, ramas y vistas previas salen con noindex.
 - `img-src/`: imágenes originales. `public/img/`: versiones WebP optimizadas que usa la web. `public/` se copia tal cual.
-- `dist/`: salida generada. **No se edita a mano ni se sube** (Netlify la genera).
+- `dist/`: salida generada. **No se edita a mano ni se sube** (Cloudflare la genera).
 
 ## Comandos
 - Instalar (la primera vez): `npm install`
@@ -54,10 +54,11 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 ## Leads, reservas y spam
 - Los botones «Book…» (`data-hcp-booking="true"`) abren el widget de **Housecall Pro**, que se carga después de la
   página. Si no carga, llevan al formulario.
-- El **formulario rápido** envía a `/api/lead` (función de Netlify). `src/lead-rules.mjs` descarta en silencio el spam
+- El **formulario rápido** envía a `/api/lead` (Worker de Cloudflare, `worker/lead.js`). `src/lead-rules.mjs` descarta en silencio el spam
   (sin JavaScript, menos de 3 s en la página, trampa `bot-field`, nombres con enlaces o @, teléfonos imposibles en
-  EE. UU., opciones que no están en la lista). Los leads buenos se reenvían a Netlify Forms (formulario
-  `lead-verified`) y, si existe la variable `LEAD_WEBHOOK_URL`, a ese webhook.
+  EE. UU., opciones que no están en la lista). Los leads buenos se envían por correo con **Resend** a
+  `LEAD_TO` (nexclima.usa@gmail.com, en `wrangler.jsonc`; la clave es el secreto `RESEND_API_KEY` en Cloudflare) y, si
+  existe la variable `LEAD_WEBHOOK_URL`, a ese webhook.
 - **No relajes el filtro sin motivo** (antes, el 90 % de los leads del formulario eran spam). Si se cambian las listas
   de problemas o ciudades, se cambian en `src/data.mjs` y el filtro las usa solas.
 - Para probar el filtro tras tocarlo: llama a la función con leads buenos y malos y comprueba que solo pasan los buenos.
@@ -67,8 +68,8 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 2. Mira las páginas afectadas en local a ancho de ordenador (1440 px) y de móvil (390 px): nada cortado, nada fuera
    del margen, el formulario visible en el primer pantallazo en ordenador.
 3. Si tocaste el formulario o el filtro, prueba un envío bueno y uno de spam.
-4. Commit con un mensaje claro en español. Al hacer push a `main`, Netlify publica en 1-2 minutos. Para cambios
-   grandes, usa una rama y abre un pull request: Netlify crea una vista previa para revisarlo antes de publicar.
+4. Commit con un mensaje claro en español. Al hacer push a `main`, Cloudflare publica en 1-2 minutos. Para cambios
+   grandes, usa una rama y abre un pull request: Cloudflare crea una vista previa (con noindex) para revisarlo antes de publicar.
 
 ## Pendiente de confirmar con NexClima
 Está en `LEEME.md` (nota y número de reseñas, precio de diagnóstico, licencia, garantía, horario, ofertas, correo

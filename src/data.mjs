@@ -26,8 +26,8 @@ export const site = {
     instagram: 'https://www.instagram.com/Nexclima.us',
   },
   reviewsUrl: 'https://maps.google.com/?cid=15340710423373047795', // ficha de Google de Nexclima Inc
-  // Destino del formulario: la función de Netlify que filtra el spam (netlify/functions/lead.mjs).
-  // Los leads buenos llegan a Netlify Forms (formulario «lead-verified») con aviso por correo.
+  // Destino del formulario: el Worker de Cloudflare que filtra el spam (worker/lead.js) y envía los leads buenos
+  // por correo (Resend) a nexclima.usa@gmail.com.
   formEndpoint: '/api/lead',
   // Housecall Pro: widget de reservas online (identificador público, ya visible en la web actual).
   hcp: { token: '24d4fbcb0c6c4212a1c0480e124b8689', org: 'Nexclima-Inc' },

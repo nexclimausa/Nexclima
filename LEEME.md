@@ -8,7 +8,8 @@ unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa uno
 - La primera vez: `npm install`. Para generar el sitio: `npm run build` → sale en `dist/`.
 - Imágenes: originales en `img-src/` (hechas con Gemini: `node src/gemini-image.mjs`), versiones ligeras con
   `node src/images.mjs` → `public/img/`. La clave de Gemini está en `.env` (nunca se sube).
-- Publicar: GitHub + Netlify (ver `netlify.toml`). El formulario usa una función de Netlify y Netlify Forms.
+- Publicar: GitHub + Cloudflare (Worker `nexclima`, ver `wrangler.jsonc`). Cada push a `main` se publica solo.
+  El formulario lo recibe `worker/lead.js` y envía los leads por correo con Resend.
 
 ## Qué tiene
 - **Captación**: barra de formulario en el primer pantallazo de cada página (problema, nombre, teléfono y ciudad),
@@ -22,11 +23,11 @@ unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa uno
 - **URLs del sitio actual conservadas** (servicios y La Vergne), así no se pierde posicionamiento.
 
 ## Pruebas sin indexar
-Solo es producción el despliegue de `main` en el dominio real (`site.url`, https://nexclima.us). Cualquier otro
-despliegue de Netlify (nexclima.netlify.app mientras no tenga el dominio, vistas previas de PR, ramas) sale con
-`robots.txt` «Disallow: /», cabecera `X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex,nofollow">`.
-Al conectar nexclima.us en Netlify como dominio principal, **lanza un nuevo despliegue** (Deploys → Trigger deploy):
-así el sitio pasa a indexable y nexclima.netlify.app redirige con 301 a nexclima.us.
+Solo es producción el build de `main` con la variable de build `SITE_LIVE=1` en Cloudflare (se pone cuando nexclima.us
+ya está conectado). Todo lo demás (nexclima.nexclima-usa.workers.dev, ramas y vistas previas) sale con `robots.txt`
+«Disallow: /», cabecera `X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex,nofollow">`.
+Al conectar el dominio: pon `SITE_LIVE=1` (Settings → Builds → Variables), vuelve a publicar y desactiva la dirección
+workers.dev (Settings → Domains & Routes) para no tener la web duplicada.
 
 ## Decoración de temporada
 `season` en `src/data.mjs`: con `'christmas'` se ven luces navideñas colgando bajo el menú (se ocultan al bajar por
@@ -38,12 +39,12 @@ temporada activa. **En enero, cámbialo a `null`** y vuelve a publicar: no queda
 ## Leads, reservas y spam
 - **Reservar online**: todos los botones «Book…» abren el widget de Housecall Pro (se carga después de la página para
   no frenarla). Si no cargara, bajan al formulario.
-- **Formulario rápido** (problema, nombre, teléfono, ciudad): pasa por la función `netlify/functions/lead.mjs`, que
+- **Formulario rápido** (problema, nombre, teléfono, ciudad): pasa por `worker/lead.js` (Worker de Cloudflare), que
   descarta en silencio el spam (sin JavaScript, enviado en menos de 3 s, trampa invisible, nombres con enlaces o @,
-  teléfonos imposibles en EE. UU., opciones inventadas). Los leads buenos se guardan en Netlify → **Forms →
-  lead-verified**. Activa ahí las notificaciones por correo.
-- Opcional: en Netlify → Environment variables, `LEAD_WEBHOOK_URL` envía cada lead bueno también a otra herramienta
-  (Zapier, Make…), por ejemplo para crearlo en Housecall Pro.
+  teléfonos imposibles en EE. UU., opciones inventadas). Los leads buenos llegan **por correo a nexclima.usa@gmail.com**
+  a través de Resend (cuenta gratis con ese correo; la clave está como secreto `RESEND_API_KEY` en Cloudflare).
+- Opcional: en Cloudflare → Settings → Variables and Secrets, `LEAD_WEBHOOK_URL` envía cada lead bueno también a otra
+  herramienta (Zapier, Make…), por ejemplo para crearlo en Housecall Pro.
 - Las reglas del filtro están en `src/lead-rules.mjs`.
 
 ## PENDIENTE DE CONFIRMAR con NexClima (en `src/data.mjs`)
