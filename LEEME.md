@@ -28,6 +28,13 @@ despliegue de Netlify (nexclima.netlify.app mientras no tenga el dominio, vistas
 Al conectar nexclima.us en Netlify como dominio principal, **lanza un nuevo despliegue** (Deploys → Trigger deploy):
 así el sitio pasa a indexable y nexclima.netlify.app redirige con 301 a nexclima.us.
 
+## Decoración de temporada
+`season` en `src/data.mjs`: con `'christmas'` se ven luces navideñas colgando bajo el menú (se ocultan al bajar por
+la página para no tapar el texto), gorro de Papá Noel en el logo, nieve suave en la cabecera de cada página y en la
+banda de llamada, una corona en esa banda (en ordenador), el trineo con renos en el pie y «Happy holidays». Los
+dibujos y su CSS están en `src/xmas.mjs` (SVG propios, sin imágenes ni JavaScript) y solo se añaden con la
+temporada activa. **En enero, cámbialo a `null`** y vuelve a publicar: no queda ningún rastro.
+
 ## Leads, reservas y spam
 - **Reservar online**: todos los botones «Book…» abren el widget de Housecall Pro (se carga después de la página para
   no frenarla). Si no cargara, bajan al formulario.

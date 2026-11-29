@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as esbuild from 'esbuild';
+import { santaHat, wreath, sleigh, xmasCss } from './xmas.mjs';
 import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed } from './data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,6 +35,7 @@ const staging = !isProd;
 // Con el dominio real activo, el subdominio de Netlify redirige al dominio real (evita contenido duplicado).
 const netlifyHost = process.env.SITE_NAME ? `https://${process.env.SITE_NAME}.netlify.app` : '';
 
+const xmas = site.season === 'christmas';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (slug) => (slug ? `/${slug}/` : '/');
 const abs = (slug) => site.url + url(slug);
@@ -205,17 +207,17 @@ ${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${src
 <meta name="geo.region" content="US-TN"><meta name="geo.placename" content="La Vergne">
 <link rel="icon" href="/favicon.png" type="image/png">
 ${animBoot}
-<style>${css}</style>
+<style>${css}${xmas ? xmasCss : ''}</style>
 <script type="application/ld+json">${JSON.stringify(graph)}</script>
 ${ga}
 <script>window.HCP_SRC=${JSON.stringify(`https://online-booking.housecallpro.com/script.js?token=${site.hcp.token}&orgName=${site.hcp.org}`)}</script>
 <script src="/app.js?v=${jsVer}" defer></script>
 </head>
-<body>
+<body${xmas ? ' class="xmas"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span class="hide-s">Residential heating &amp; cooling · ${cityText.replace(' and ', ' &amp; ')}</span><a href="${site.phoneHref}" data-loc="topbar">Call ${site.phone}</a></div></div>
+<div class="topbar"><div class="wrap"><span class="hide-s">Residential heating &amp; cooling · ${cityText.replace(' and ', ' &amp; ')}</span><span class="topbar-r">${xmas ? '<span class="xmas-hi">Happy holidays</span>' : ''}<a href="${site.phoneHref}" data-loc="topbar">Call ${site.phone}</a></span></div></div>
 <header class="site-head"><div class="wrap">
-  <a class="logo" href="/" aria-label="NexClima home">${logoImg()}</a>
+  <a class="logo" href="/" aria-label="NexClima home">${logoImg()}${xmas ? santaHat : ''}</a>
   <nav class="nav" id="nav" aria-label="Main">${navItems.map(([n, s]) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
   <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header">${icon('phone')}<span>${site.phone}</span></a>${book('Book service')}</div>
   <button class="menu-btn" aria-controls="nav" aria-expanded="false" aria-label="Open menu">${icon('menu')}</button>
@@ -224,6 +226,7 @@ ${ga}
 ${body}
 </main>
 <footer class="site-foot"><div class="wrap">
+  ${xmas ? `<div class="xmas-foot" data-reveal>${sleigh}<p>Happy holidays from the NexClima team. Stay warm this winter!</p></div>` : ''}
   <div class="cols">
     <div><a class="logo" href="/" aria-label="NexClima home">${logoImg(44, true)}</a>
       <p style="margin-top:16px">Residential heating and air conditioning repair, maintenance and replacement for homes across Middle Tennessee.</p>
@@ -286,6 +289,7 @@ const faqBlock = (faq, title = 'Frequently asked questions') => `<section class=
 const ctaBand = (h = 'Need heat or AC fixed?', p = `Call ${site.phone} or book online. We serve ${cityText}.`) => `<section class="cta-band on-dark"><div class="wrap" data-reveal>
   <div><h2>${esc(h)}</h2><p>${telText(esc(p), 'cta')}</p></div>
   <div class="acts"><a class="btn btn-sun" href="${site.phoneHref}" data-loc="cta">${icon('phone')} Call ${site.phone}</a>${book('Book online', 'btn btn-ghost', 'cta')}</div>
+  ${xmas ? wreath : ''}
 </div></section>`;
 
 const pages = [];

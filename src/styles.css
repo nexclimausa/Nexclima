@@ -268,6 +268,7 @@
   .facts li { display: flex; gap: 12px }
   .facts svg { width: 22px; height: 22px; color: var(--ice); flex: none; margin-top: 3px }
   .tel { white-space: nowrap }
+  .on-dark .tel { color: #fff; font-weight: 600 }
   @media (min-width: 701px) { .city-intro { padding-bottom: 64px } }
   .assure { padding: 56px 0 }
   .assure-grid { display: grid; gap: 18px }
@@ -278,6 +279,9 @@
   .assure-item h2 { font-size: 1.35rem; margin: 0 0 8px }
   .assure-item ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; font-weight: 600; color: var(--navy) }
   .assure-item p { margin: 0 0 14px }
+  .assure-item > div { min-width: 0 }
+  @media (max-width: 420px) { .assure-item { gap: 12px; padding: 22px 18px } .assure-item > svg { width: 28px; height: 28px } }
+  .topbar-r { display: flex; align-items: center; gap: 10px; white-space: nowrap }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 }
   .tags li { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .92rem }
 
