@@ -29,8 +29,13 @@ const jsVer = createHash('sha1').update(readFileSync(join(out, 'app.js'))).diges
 // Solo es producción el despliegue de «main» servido en el dominio real (site.url). Todo lo demás
 // (nexclima.netlify.app sin dominio propio, vistas previas de PR, ramas) sale con noindex para que Google no lo indexe.
 // Fuera de Netlify (build en local) se genera la versión de producción.
+// En Cloudflare Pages (CF_PAGES=1) es producción solo la rama main y solo cuando el dominio real ya está conectado:
+// entonces se pone la variable SITE_LIVE=1 en Cloudflare. Hasta entonces, nexclima.pages.dev sale con noindex.
 const onNetlify = process.env.NETLIFY === 'true';
-const isProd = !onNetlify || (process.env.CONTEXT === 'production' && (process.env.URL || '').replace(/\/$/, '') === site.url);
+const onCloudflare = process.env.CF_PAGES === '1';
+const isProd = onCloudflare
+  ? process.env.CF_PAGES_BRANCH === 'main' && process.env.SITE_LIVE === '1'
+  : !onNetlify || (process.env.CONTEXT === 'production' && (process.env.URL || '').replace(/\/$/, '') === site.url);
 const staging = !isProd;
 // Con el dominio real activo, el subdominio de Netlify redirige al dominio real (evita contenido duplicado).
 const netlifyHost = process.env.SITE_NAME ? `https://${process.env.SITE_NAME}.netlify.app` : '';
