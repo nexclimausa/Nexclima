@@ -56,22 +56,14 @@ const nav = d.getElementById('nav');
 if (btn && nav) {
   btn.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
-    if (open) nav.style.top = Math.round(btn.closest('header, .site-head').getBoundingClientRect().bottom) + 'px';
+    // El menú empieza justo debajo de la cabecera; se vuelve a medir cuando termina su animación de tamaño.
+    const place = () => { nav.style.top = Math.round(btn.closest('header, .site-head').getBoundingClientRect().bottom) + 'px'; };
+    if (open) { place(); setTimeout(place, 400); }
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     d.body.style.overflow = open ? 'hidden' : '';
   });
   nav.addEventListener('click', (e) => { if (e.target.closest('a') && nav.classList.contains('open')) btn.click(); });
-}
-
-// ---------- Desplegable «Services» (ordenador): tocar o pulsar el botón lo abre; fuera o Esc lo cierra ----------
-const dd = d.querySelector('.nav-dd');
-if (dd) {
-  const ddBtn = dd.querySelector('.nav-dd-btn');
-  const setDd = (v) => { dd.classList.toggle('open', v); ddBtn.setAttribute('aria-expanded', String(v)); };
-  ddBtn.addEventListener('click', () => setDd(!dd.classList.contains('open')));
-  d.addEventListener('click', (e) => { if (!dd.contains(e.target)) setDd(false); });
-  d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.classList.contains('open')) { setDd(false); ddBtn.focus(); } });
 }
 
 // ---------- Aviso de cookies y Google Analytics (solo si hay ID en site.ga4) ----------

@@ -77,20 +77,6 @@
   .nav a::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--sun); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease) }
   .nav a:hover, .nav a[aria-current] { color: #fff }
   .nav a:hover::after, .nav a[aria-current]::after { transform: scaleX(1) }
-  /* Desplegable «Services»: se abre al pasar el ratón, con el teclado (focus) o tocando el botón */
-  .nav-dd { position: relative }
-  .nav-dd-btn { display: flex; align-items: center; gap: 4px; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: .92rem; color: #d9e4ef; padding: 10px 8px; border-radius: 8px; transition: color .2s }
-  .nav-dd-btn svg { width: 16px; height: 16px; transition: transform .25s var(--ease) }
-  .nav-dd:hover .nav-dd-btn, .nav-dd.open .nav-dd-btn, .nav-dd.current .nav-dd-btn { color: #fff }
-  .nav-dd:hover .nav-dd-btn svg, .nav-dd.open .nav-dd-btn svg { transform: rotate(180deg) }
-  .nav-dd-menu { position: absolute; top: calc(100% + 8px); left: -8px; min-width: 210px; display: grid; padding: 8px; background: #fff; border-radius: 14px;
-    box-shadow: 0 24px 50px -18px rgba(8,21,34,.45), 0 0 0 1px rgba(13,34,56,.06); opacity: 0; visibility: hidden; transform: translateY(6px);
-    transition: opacity .2s, transform .25s var(--ease), visibility 0s .25s }
-  .nav-dd-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px }
-  .nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu, .nav-dd.open .nav-dd-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .25s var(--ease) }
-  .nav .nav-dd-menu a { color: var(--navy); padding: 11px 12px; border-radius: 9px }
-  .nav .nav-dd-menu a::after { display: none }
-  .nav .nav-dd-menu a:hover, .nav .nav-dd-menu a:focus-visible, .nav .nav-dd-menu a[aria-current] { background: var(--soft); color: var(--navy) }
   .head-cta { display: flex; gap: 12px; align-items: center }
   .head-phone { font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 8px; white-space: nowrap }
   .head-phone svg { width: 20px; height: 20px; color: var(--sun) }
@@ -103,9 +89,6 @@
     .nav.open { display: flex; flex-direction: column; align-items: stretch; position: fixed; top: 112px; left: 0; right: 0; bottom: 0; background: var(--navy); padding: 12px var(--pad) 120px; overflow: auto; gap: 0; animation: rise .45s var(--ease) both }
     .nav.open a { font-size: 1.15rem; padding: 16px 6px; border-bottom: 1px solid rgba(255,255,255,.1); border-radius: 0 }
     .nav.open a::after { display: none }
-    .nav.open .nav-dd-btn { display: none }
-    .nav.open .nav-dd, .nav.open .nav-dd-menu { display: contents; visibility: visible }
-    .nav.open .nav-dd-menu a { color: #d9e4ef; padding: 16px 6px; border-radius: 0; background: none }
   }
   @media (max-width: 560px) { .head-phone span { display: none } .topbar .hide-s { display: none } .logo img { height: 38px } .site-head.scrolled .logo img { height: 34px } }
 
@@ -202,6 +185,10 @@
   @media (max-width: 560px) { .quote.picked .qgrid { grid-template-columns: 1fr } }
   .proof .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding-top: 34px; padding-bottom: 6px }
   .proof .item { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--navy) }
+  a.item-offer { text-decoration: none; border-radius: 12px; transition: transform .3s var(--ease) }
+  a.item-offer svg { color: var(--sun-d) }
+  a.item-offer span span { color: var(--ice); font-weight: 600 }
+  a.item-offer:hover { transform: translateY(-2px) }
   .proof svg { width: 26px; height: 26px; color: var(--ice); flex: none }
   .proof b { display: block; font-size: 1.1rem }
   .proof span span { display: block; font-size: .85rem; color: var(--muted); font-weight: 500 }
