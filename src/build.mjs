@@ -45,7 +45,7 @@ const cityText = 'Nashville, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwoo
 // Imágenes de ambientación generadas con IA (Gemini). Sustituir por fotos reales de NexClima cuando existan.
 // Fotos: «file» es el nombre del archivo en /img/ (descriptivo, ayuda al SEO). «card» = tiene recorte 4:3 para tarjetas.
 const IMG = {
-  hero: { file: 'hvac-technician-ac-repair-middle-tennessee', w: [640, 1024, 1376], ratio: [1376, 768], alt: 'HVAC technician repairing an outdoor AC unit beside a brick home, with a NexClima service van in the driveway', pos: '62% 50%' },
+  hero: { file: 'hvac-technician-ac-repair-middle-tennessee', w: [640, 768, 1024, 1376], ratio: [1376, 768], alt: 'HVAC technician repairing an outdoor AC unit beside a brick home, with a NexClima service van in the driveway', pos: '62% 50%' },
   about: { file: 'nexclima-hvac-technician-la-vergne-tn', w: [640, 1024, 1376], ratio: [1376, 917], alt: 'NexClima HVAC technician next to the outdoor AC unit of a Middle Tennessee home', pos: '72% 35%' },
   visit: { file: 'hvac-service-visit-homeowner-tennessee', w: [640, 1024, 1376], ratio: [1376, 917], alt: 'HVAC technician greeting a homeowner at her front porch, with a NexClima van parked outside', pos: '62% 50%' },
   nashville: { file: 'nashville-tn-skyline', w: [640, 1024, 1376], ratio: [1376, 771], alt: 'Nashville, Tennessee skyline at dusk', pos: '60% 50%' },
@@ -65,7 +65,7 @@ const largest = (n) => `/img/${IMG[n].file}-${IMG[n].w.at(-1)}.webp`;
 const pic = (n, sizes, extra = '') => `<img src="/img/${IMG[n].file}-${IMG[n].w[1] || IMG[n].w[0]}.webp" srcset="${srcset(n)}" sizes="${sizes}" width="${IMG[n].ratio[0]}" height="${IMG[n].ratio[1]}" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async"${extra}>`;
 // Tarjetas 4:3: usan el recorte «card» para que no se vean borrosas.
 const cardPic = (n, sizes) => IMG[n].card
-  ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async">`
+  ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-320.webp 320w, /img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async">`
   : pic(n, sizes);
 const svcImg = { [services[0].slug]: 'svc-ac', [services[1].slug]: 'svc-heating', [services[2].slug]: 'svc-maintenance', [services[3].slug]: 'svc-replacement' };
 
@@ -90,7 +90,10 @@ const I = {
 const icon = (n, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${I[n]}</svg>`;
 // Botón que abre la reserva online de Housecall Pro (si el widget no carga, baja al formulario).
 const book = (label, cls = 'btn btn-sun', loc = 'header') => `<a class="${cls}" href="#book" data-hcp-booking="true" data-loc="${loc}">${label}</a>`;
-const logoImg = (h = 46, lazy = false) => `<img src="/img/logo-48.webp" srcset="/img/logo-48.webp 1x, /img/logo-96.webp 2x" width="${Math.round(h * 386 / 96)}" height="${h}" alt="NexClima Inc"${lazy ? ' loading="lazy"' : ''}>`;
+// Logo: el navegador elige la variante por el ancho de la cabecera (38 px de alto en móvil, 46 px en ordenador).
+// El pie usa el mismo «sizes» para reutilizar el archivo ya descargado en vez de bajar otro.
+const logoW = (h) => Math.round(h * 386 / 96);
+const logoImg = (h = 46, lazy = false) => `<img src="/img/logo-48.webp" srcset="/img/logo-48.webp 193w, /img/logo-72.webp 290w, /img/logo-96.webp 386w" sizes="(max-width: 560px) ${logoW(38)}px, ${logoW(46)}px" width="${logoW(h)}" height="${h}" alt="NexClima Inc"${lazy ? ' loading="lazy"' : ''}>`;
 
 // ---------- Pruebas de confianza (solo datos confirmados) ----------
 const diagText = site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic${site.diagnosticWaived ? ', waived when we do the repair' : ''}` : '';
@@ -220,7 +223,7 @@ ${ga}
 <header class="site-head"><div class="wrap">
   <a class="logo" href="/" aria-label="NexClima home">${logoImg()}${xmas ? santaHat : ''}</a>
   <nav class="nav" id="nav" aria-label="Main">${navItems.map(([n, s]) => navLink(n, s, slug)).join('')}</nav>
-  <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header">${icon('phone')}<span>${site.phone}</span></a>${book('Book service')}</div>
+  <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header" aria-label="Call NexClima at ${site.phone}">${icon('phone', ' focusable="false"')}<span>${site.phone}</span></a>${book('Book service')}</div>
   <button class="menu-btn" aria-controls="nav" aria-expanded="false" aria-label="Open menu">${icon('menu')}</button>
 </div></header>
 <main id="main">

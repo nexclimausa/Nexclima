@@ -13,7 +13,7 @@ mkdirSync(outDir, { recursive: true });
 // «recorte inferior» (0.11 = 11 %) quita la marca de agua de Gemini de las imágenes hechas con IA.
 const WM = 0.11;
 const jobs = [
-  ['hvac-technician-ac-repair-middle-tennessee', 'hvac-technician-ac-repair-middle-tennessee.png', [640, 1024, 1376]],
+  ['hvac-technician-ac-repair-middle-tennessee', 'hvac-technician-ac-repair-middle-tennessee.png', [640, 768, 1024, 1376]],
   ['nexclima-hvac-technician-la-vergne-tn', 'nexclima-hvac-technician-la-vergne-tn.webp', [640, 1024, 1376]],
   ['hvac-service-visit-homeowner-tennessee', 'hvac-service-visit-homeowner-tennessee.webp', [640, 1024, 1376]],
   ['nashville-tn-skyline', 'nashville-tn-skyline.webp', [640, 1024, 1376]],
@@ -40,7 +40,7 @@ for (const [name, srcFile, widths, card, cropBottom = 0] of jobs) {
     const info = await sharp(base).resize({ width: w, withoutEnlargement: true }).webp({ quality: w > 1200 ? 62 : 68, effort: 6 }).toFile(out);
     console.log(`${name}-${w}.webp ${info.width}x${info.height} ${Math.round(info.size / 1024)} KB`);
   }
-  if (card) for (const w of [480, 800]) {
+  if (card) for (const w of [320, 480, 800]) {
     const out = join(outDir, `${name}-card-${w}.webp`);
     const info = await sharp(base).resize({ width: w, height: w * 3 / 4, fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 68, effort: 6 }).toFile(out);
     console.log(`${name}-card-${w}.webp ${info.width}x${info.height} ${Math.round(info.size / 1024)} KB`);
@@ -51,8 +51,9 @@ for (const [name, srcFile, widths, card, cropBottom = 0] of jobs) {
 const logo = join(root, 'Nexclima_logo_800x600.png');
 if (existsSync(logo)) {
   const trimmed = await sharp(logo).trim().toBuffer();
-  for (const h of [48, 96]) {
-    const info = await sharp(trimmed).resize({ height: h }).webp({ quality: 90, alphaQuality: 100 }).toFile(join(outDir, `logo-${h}.webp`));
+  // nearLossless: bordes y texto nítidos, menos peso que la compresión con pérdida al 90 %. Mismo logo, sin cambios de diseño.
+  for (const h of [48, 72, 96]) {
+    const info = await sharp(trimmed).resize({ height: h }).webp({ nearLossless: true, quality: 60, effort: 6 }).toFile(join(outDir, `logo-${h}.webp`));
     console.log(`logo-${h}.webp ${info.width}x${info.height} ${Math.round(info.size / 1024)} KB`);
   }
   const fav = await sharp(trimmed).extract({ left: 0, top: 0, width: (await sharp(trimmed).metadata()).height, height: (await sharp(trimmed).metadata()).height }).resize(64, 64).png().toFile(join(root, 'public/favicon.png'));
