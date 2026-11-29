@@ -66,16 +66,23 @@ const snow = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 // CSS de la temporada: solo se añade a las páginas cuando site.season = 'christmas'.
 export const xmasCss = `
 .xmas-hi{color:#ffd27a;font-weight:600}
+.xmas-snow{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+.xmas .site-head::after{animation:xmas-glow 1.6s ease-in-out infinite alternate}
+.xmas-hat{animation:xmas-sway 1.4s cubic-bezier(.22,1,.36,1) .6s both}
+}
+@keyframes xmas-glow{from{opacity:.7}to{opacity:1}}
+@keyframes xmas-sway{0%{transform:rotate(-14deg)}35%{transform:rotate(-4deg)}65%{transform:rotate(-17deg)}100%{transform:rotate(-14deg)}}
 .xmas-hi::before{content:"\\2744\\FE0E";margin-right:6px;color:#fff}
 .xmas-hi::after{content:"\\00B7";margin-left:10px;color:#6f86a0}
 .xmas .site-head::after{content:"";position:absolute;left:0;right:0;bottom:-34px;height:40px;pointer-events:none;background:${svgUrl(bulbs)} 0 0/120px 40px repeat-x;transition:opacity .3s}
-.xmas .site-head.scrolled::after{opacity:0}
+.xmas .site-head.scrolled::after{opacity:0;animation:none}
 .xmas .logo{position:relative}
 .xmas-hat{position:absolute;left:3px;top:-19px;width:44px;height:auto;transform:rotate(-14deg);pointer-events:none;transition:all .35s cubic-bezier(.22,1,.36,1)}
 .xmas .site-head.scrolled .xmas-hat{left:2px;top:-16px;width:38px}
 @media (max-width:560px){.xmas-hat{left:2px;top:-15px;width:36px}.xmas .site-head.scrolled .xmas-hat{top:-13px;width:32px}}
 .xmas .hero::after,.xmas .cta-band::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:${snow} 0 0/220px 220px}
-.xmas .hero::after{z-index:-1}
+.xmas .hero::after{z-index:-1;transition:opacity 1.2s}.xmas .hero.snowing::after{opacity:0}
 .xmas-wreath{display:none}
 @media (min-width:1000px){.xmas .cta-band .wrap>div:first-child{max-width:calc(100% - 170px)}.xmas-wreath{display:block;position:absolute;right:0;top:50%;width:120px;height:auto;transform:translateY(-50%);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}}
 .xmas-foot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:-28px 0 34px;padding-bottom:24px;border-bottom:1px solid #1d3149;text-align:center}

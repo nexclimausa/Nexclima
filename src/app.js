@@ -212,3 +212,48 @@ d.addEventListener('click', (e) => {
   e.preventDefault();
   openBooking(b.dataset.loc || 'page');
 });
+
+// ---------- Navidad (solo con site.season = 'christmas'): nieve cayendo en la portada ----------
+// Lienzo 2D propio (~1 KB), sin librerías. Empieza cuando la página ya ha cargado, se para fuera de pantalla
+// o con la pestaña oculta, y no se usa si el visitante pide menos movimiento.
+if (d.body.classList.contains('xmas') && !reduce) {
+  const hero = d.querySelector('.hero');
+  const start = () => {
+    const cv = d.createElement('canvas');
+    cv.className = 'xmas-snow';
+    cv.setAttribute('aria-hidden', 'true');
+    hero.appendChild(cv);
+    hero.classList.add('snowing');
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    let w = 0, h = 0, flakes = [], on = false, raf = 0, last = 0;
+    const size = () => {
+      w = hero.clientWidth; h = hero.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(70, w / 18));
+      flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, s: 18 + Math.random() * 30, p: Math.random() * 6.3 }));
+    };
+    const frame = (t) => {
+      const dt = Math.min((t - (last || t)) / 1000, 0.05); last = t;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        f.y += f.s * dt; f.p += dt;
+        f.x += Math.sin(f.p) * 0.3;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+      }
+      ctx.fill();
+      raf = requestAnimationFrame(frame);
+    };
+    const run = (v) => { if (v === on) return; on = v; if (on) { last = 0; raf = requestAnimationFrame(frame); } else cancelAnimationFrame(raf); };
+    size();
+    addEventListener('resize', size, { passive: true });
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(visible && !d.hidden); }).observe(hero);
+    d.addEventListener('visibilitychange', () => run(visible && !d.hidden));
+    animate(cv, { opacity: [0, 1] }, { duration: 1.2 });
+  };
+  if (hero) addEventListener('load', () => (window.requestIdleCallback || setTimeout)(start), { once: true });
+}
