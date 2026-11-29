@@ -401,6 +401,8 @@ cities.forEach((c, ci) => {
     [`Do you offer AC and heating repair in ${c.name}, TN?`, `Yes. We repair, maintain and replace central air conditioners, heat pumps and furnaces for homes throughout ${c.name}, including ${c.areas.slice(0, 3).join(', ')}.`],
     [`How far is NexClima from ${c.name}?`, `${c.drive}. Call ${site.phone} and we’ll give you the earliest time available.`],
     [`Which ZIP codes in ${c.name} do you cover?`, `${c.zips.join(', ')}${c.zips.length > 1 ? ' and the areas around them' : ' and the surrounding area'}. If you’re unsure, just call and ask.`],
+    [`Which ${c.name} neighborhoods do you cover?`, `All of ${c.name}, including ${c.areas.join(', ')}. We also work in nearby ${c.nearby.map((n) => cityBy[n].name).join(', ')}.`],
+    [`Do you service heat pumps as well as furnaces in ${c.name}?`, `Yes. We repair and maintain heat pumps, gas furnaces and central air conditioners of every major brand in homes across ${c.name} and the rest of ${c.county}.`],
     ['Do you work on commercial buildings?', 'No. We focus on homes only: houses, townhomes and condos.'],
   ];
   const body = `
@@ -415,7 +417,7 @@ ${quoteBar({ title: `Request service in ${c.name}`, city: c.name })}
 </div></section>
 <section class="sec soft"><div class="wrap">${head(`HVAC services in ${c.name}`)}${serviceCards()}</div></section>
 ${howItWorks()}
-<section class="sec"><div class="wrap">${head('What Middle Tennessee homeowners say')}${reviewGrid(reviews.slice(0, 2))}</div></section>
+<section class="sec"><div class="wrap">${head('What Middle Tennessee homeowners say')}${reviewGrid([reviews[(ci * 2) % reviews.length], reviews[(ci * 2 + 1) % reviews.length]])}</div></section>
 ${faqBlock(faq, `HVAC service in ${c.name}: questions`)}
 <section class="sec soft"><div class="wrap">${head('Nearby areas we also serve')}
 <div class="areas" data-stagger>${c.nearby.map((n) => `<a href="${url(n)}">${cityBy[n].name}<span>${cityBy[n].county.replace(' County', ' Co.')}</span></a>`).join('')}<a href="/service-areas/">All areas<span>8 cities</span></a></div></div></section>
@@ -503,6 +505,27 @@ writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
   : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n`);
-writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n`);
+writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
+
+// llms.txt: resumen en texto para buscadores con IA (ChatGPT, Perplexity, Claude…). Solo datos de data.mjs.
+writeFileSync(join(out, 'llms.txt'), `# ${site.name}
+
+> ${site.legalName} is a residential-only heating and air conditioning (HVAC) company based in ${site.city}, Tennessee. It repairs, maintains and replaces central air conditioners, heat pumps and furnaces for homes in ${cityText}.
+
+- Phone: ${site.phone}
+- Address: ${site.street}, ${site.city}, ${site.region} ${site.zip}
+- Book online or request service: ${site.url}/#book
+${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}
+## Services
+${services.map((s) => `- [${s.short}](${abs(s.slug)}): ${s.card}`).join('\n')}
+
+## Service areas
+${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.county}, ZIP ${c.zips.join(', ')}`).join('\n')}
+
+## More
+- [About NexClima](${abs('about-us')})
+- [Contact](${abs('contact-us')})
+- [All service areas](${abs('service-areas')})
+`);
 
 console.log(`OK: ${pages.length + 1} páginas en dist/${staging ? ' · PRUEBAS (noindex)' : ''} · CSS ${Math.round(css.length / 1024)} KB · JS ${Math.round(readFileSync(join(out, 'app.js')).length / 1024)} KB`);
