@@ -306,7 +306,7 @@ const assurance = () => {
 };
 
 // Bloque en español (lang="es") con texto propio de cada página. Solo atención por teléfono, texto y WhatsApp.
-const esBox = (e, loc, soft = true) => (e ? `<section class="sec ${soft ? 'soft ' : ''}assure" lang="es" aria-label="Servicio en español"><div class="wrap"><div class="assure-grid" data-stagger><div class="assure-item">${icon('chat')}<div><h2>${esc(e.h)}</h2><p>${esc(e.p)}</p><a class="btn btn-ghost" href="${site.phoneHref}" data-loc="${loc}">${icon('phone')} ${site.phone}</a></div></div></div></div></section>` : '');
+const esBox = (e, loc, soft = true) => (e && site.languages ? `<section class="sec ${soft ? 'soft ' : ''}assure" lang="es" aria-label="Servicio en español"><div class="wrap"><div class="assure-grid" data-stagger><div class="assure-item">${icon('chat')}<div><h2>${esc(e.h)}</h2><p>${esc(e.p)}</p><a class="btn btn-ghost" href="${site.phoneHref}" data-loc="${loc}">${icon('phone')} ${site.phone}</a></div></div></div></div></section>` : '');
 const esHi = '<span lang="es">Se habla español</span>';
 
 const areasGrid = (list = cities) => `<div class="areas" data-stagger>${list.map((c) => `<a href="${url(c.slug)}">${c.name}<span>${c.county.replace(' County', ' Co.')}</span></a>`).join('')}</div>`;
