@@ -39,7 +39,11 @@ const url = (slug) => (slug ? `/${slug}/` : '/');
 const abs = (slug) => site.url + url(slug);
 const cityBy = Object.fromEntries(cities.map((c) => [c.slug, c]));
 const cityList = cities.map((c) => c.name);
-const cityText = 'Nashville, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwood, Mt. Juliet and Lebanon';
+const cityText = 'Nashville, Antioch, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwood, Mt. Juliet and Lebanon';
+// Lista anterior (sin Antioch): para la meta description de /service-areas/, que no se cambia sin necesidad, y para la
+// barra superior, donde un nombre más la hace saltar de línea entre 1024 y 1180 px.
+const cityTextShort = 'Nashville, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwood, Mt. Juliet and Lebanon';
+const areaCount = `${cities.length} ${cities.some((c) => c.partOf) ? 'communities' : 'cities'}`;
 
 // ---------- Imágenes ----------
 // Imágenes de ambientación generadas con IA (Gemini). Sustituir por fotos reales de NexClima cuando existan.
@@ -160,6 +164,12 @@ function quoteBar({ title = 'Request service', city = '' } = {}) {
 }
 
 // ---------- Schema ----------
+// Lugar de una zona: City para las ciudades; Place dentro de su ciudad para comunidades como Antioch (parte de Nashville).
+const TN = { '@type': 'State', name: 'Tennessee' };
+const placeLd = (c) => (c.partOf
+  ? { '@type': 'Place', name: `${c.name}, TN`, containedInPlace: { '@type': 'City', name: c.partOf, containedInPlace: TN } }
+  : { '@type': 'City', name: `${c.name}, TN`, containedInPlace: TN });
+const serviceId = (slug) => `${abs(slug)}#service`;
 const business = {
   '@type': 'HVACBusiness',
   '@id': `${site.url}/#business`,
@@ -172,11 +182,19 @@ const business = {
   logo: `${site.url}/img/logo-96.webp`,
   priceRange: '$$',
   address: { '@type': 'PostalAddress', streetAddress: site.street, addressLocality: site.city, addressRegion: site.region, postalCode: site.zip, addressCountry: 'US' },
-  areaServed: cities.map((c) => ({ '@type': 'City', name: `${c.name}, TN` })),
-  sameAs: Object.values(site.social),
+  areaServed: cities.map(placeLd),
+  // Perfiles oficiales + ficha de Google (la misma URL que el enlace «Google reviews» de la web).
+  sameAs: [...Object.values(site.social), site.reviewsUrl],
+  // Catálogo de servicios: cada Service tiene el mismo @id que en su página (URL#service). Sin precios: no hay fijos.
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Residential HVAC Services',
+    itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': serviceId(s.slug), name: s.schemaName, url: abs(s.slug) } })),
+  },
   founder: site.founders.map((n) => ({ '@type': 'Person', name: n })),
   ...(site.hoursConfirmed ? { openingHours: site.hours.map((h) => h.schema) } : {}),
 };
+const website = { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url + '/', name: site.name, publisher: { '@id': `${site.url}/#business` } };
 const crumbsLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, s], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(s) })) });
 const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
@@ -186,9 +204,9 @@ const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({
 const navItems = [['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug], ['Service Areas', 'service-areas']];
 const navLink = (n, s, slug) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`;
 const animBoot = `<script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('anim');setTimeout(function(){if(!window.__m)d.classList.remove('anim')},2500)}})(document.documentElement)</script>`;
-function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '' }) {
+function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '', mainEntity = '' }) {
   const canonical = abs(slug);
-  const graph = { '@context': 'https://schema.org', '@graph': [business, { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#business` } }, ...ld] };
+  const graph = { '@context': 'https://schema.org', '@graph': [business, website, { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#business` }, ...(mainEntity ? { mainEntity: { '@id': mainEntity } } : {}) }, ...ld] };
   // Google Analytics 4 solo con permiso: aquí solo se deja el ID y una cola vacía. src/app.js muestra el aviso de cookies
   // y carga gtag.js únicamente si el visitante pulsa «Accept». Sin ID (site.ga4 vacío) no hay aviso ni nada de Google.
   const ga = site.ga4 ? `<script>window.GA4=${JSON.stringify(site.ga4)};window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}</script>` : '';
@@ -219,7 +237,7 @@ ${ga}
 </head>
 <body${xmas ? ' class="xmas"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><span class="hide-s">Residential heating &amp; cooling · ${cityText.replace(' and ', ' &amp; ')}</span><span class="topbar-r">${xmas ? '<span class="xmas-hi">Happy holidays</span>' : ''}<a href="${site.phoneHref}" data-loc="topbar">Call ${site.phone}</a></span></div></div>
+<div class="topbar"><div class="wrap"><span class="hide-s">Residential heating &amp; cooling · ${cityTextShort.replace(' and ', ' &amp; ')}</span><span class="topbar-r">${xmas ? '<span class="xmas-hi">Happy holidays</span>' : ''}<a href="${site.phoneHref}" data-loc="topbar">Call ${site.phone}</a></span></div></div>
 <header class="site-head"><div class="wrap">
   <a class="logo" href="/" aria-label="NexClima home">${logoImg()}${xmas ? santaHat : ''}</a>
   <nav class="nav" id="nav" aria-label="Main">${navItems.map(([n, s]) => navLink(n, s, slug)).join('')}</nav>
@@ -241,7 +259,7 @@ ${body}
     <div><p class="foot-h">Service areas</p><ul>${cities.map((c) => `<li><a href="${url(c.slug)}">HVAC in ${c.name}</a></li>`).join('')}</ul></div>
     <div><p class="foot-h">Company</p><ul><li><a href="/about-us/">About us</a></li><li><a href="/contact-us/">Contact</a></li>${specialsConfirmed ? '<li><a href="/specials/">Specials</a></li>' : ''}<li><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google reviews</a></li><li><a href="${site.social.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.social.instagram}" rel="noopener">Instagram</a></li><li><a href="/privacy-policy/">Privacy policy</a></li>${site.ga4 ? '<li><a href="#cookies" data-cookie-settings>Cookie settings</a></li>' : ''}</ul></div>
   </div>
-  <div class="legal"><span>© ${new Date().getFullYear()} ${esc(site.legalName)}. All rights reserved.</span><span>Residential HVAC only · Based in ${esc(site.city)}, Tennessee · Proudly serving 8 Middle Tennessee cities</span></div>
+  <div class="legal"><span>© ${new Date().getFullYear()} ${esc(site.legalName)}. All rights reserved.</span><span>Residential HVAC only · Based in ${esc(site.city)}, Tennessee · Proudly serving ${cities.length} Middle Tennessee communities</span></div>
 </div></footer>
 ${mbar ? `<div class="mbar motion-safe:animate-slide-up"><a class="btn btn-ghost ring-icon" href="${site.phoneHref}" data-loc="mobilebar">${icon('phone')} Call now</a>${book('Book service', 'btn btn-sun', 'mobilebar')}</a></div>` : ''}
 </body>
@@ -252,7 +270,7 @@ ${mbar ? `<div class="mbar motion-safe:animate-slide-up"><a class="btn btn-ghost
 const proofStrip = () => `<section class="proof" aria-label="Why homeowners choose NexClima"><div class="wrap" data-stagger>
   <div class="item">${icon('users')}<span><b>${site.homeownersServed} homeowners</b><span>served in Middle Tennessee</span></span></div>
   <div class="item">${icon('house')}<span><b>100% residential</b><span>homes only, no commercial jobs</span></span></div>
-  <div class="item">${icon('pin')}<span><b>Local to La Vergne</b><span>8 cities, one local team</span></span></div>
+  <div class="item">${icon('pin')}<span><b>Local to La Vergne</b><span>${areaCount}, one local team</span></span></div>
   ${specialsConfirmed && specials.length ? `<a class="item item-offer" href="/specials/">${icon('tag')}<span><b>${esc(specials[0].price)} ${esc(specials[0].title.toLowerCase())}</b><span>See current specials →</span></span></a>` : `<div class="item">${icon('star')}<span><b>${site.googleRating && site.googleReviewCount ? `${site.googleRating} on Google (${site.googleReviewCount} reviews)` : '5-star reviews'}</b><span><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Read them on Google</a></span></span></div>`}
 </div></section>`;
 
@@ -262,7 +280,7 @@ const telText = (html, loc) => html.split(esc(site.phone)).join(tel(loc));
 
 const head = (h2, p = '', extra = '') => `<div class="sec-head" data-reveal><h2>${h2}</h2>${p ? `<p>${p}</p>` : ''}${extra}</div>`;
 
-const serviceCards = (list = services, h = 'h3') => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(svcImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px')}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
+const serviceCards = (list = services, h = 'h3', notes = {}) => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(svcImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px')}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(notes[s.slug] || s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
 
 const reviewGrid = (list = reviews) => `<div class="grid g2" data-stagger>${list.map((r) => `<figure class="review"><b class="st" aria-label="5 out of 5 stars">★★★★★</b><blockquote><p>“${esc(r.text)}”</p></blockquote><figcaption>${esc(r.name)}<span>Google review · ${esc(r.tag)}</span></figcaption></figure>`).join('')}</div>`;
 
@@ -337,7 +355,7 @@ ${assurance()}
 </div></section>
 ${faqBlock(homeFaq)}
 ${ctaBand()}`;
-  add('', layout({ slug: '', heroImg: 'hero', title: 'Heating & AC Repair in Middle Tennessee | NexClima HVAC', desc: `Same-day heating & AC repair, tune-ups and new systems for homes in Nashville, Murfreesboro, Smyrna & La Vergne, TN. ${site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic. ` : ''}Call ${site.phone}.`, body, ld: [faqLd(homeFaq), { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url + '/', name: 'NexClima' }] }), { priority: '1.0' });
+  add('', layout({ slug: '', heroImg: 'hero', title: 'Heating & AC Repair in Middle Tennessee | NexClima HVAC', desc: `Same-day heating & AC repair, tune-ups and new systems for homes in Nashville, Murfreesboro, Smyrna & La Vergne, TN. ${site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic. ` : ''}Call ${site.phone}.`, body, ld: [faqLd(homeFaq)] }), { priority: '1.0' });
 }
 
 // ---------- Hub de servicios ----------
@@ -373,16 +391,17 @@ ${faqBlock(s.faq, `${s.short} questions`)}
 ${ctaBand()}`;
   add(s.slug, layout({
     slug: s.slug, heroImg: svcImg[s.slug], title: `${s.title} | NexClima`, desc: s.meta, body,
-    ld: [crumbsLd([['Home', ''], ['HVAC services', 'hvac-services'], [s.short, s.slug]]), faqLd(s.faq), { '@type': 'Service', name: s.title, serviceType: s.short, provider: { '@id': `${site.url}/#business` }, areaServed: cities.map((c) => `${c.name}, TN`), url: abs(s.slug), image: `${site.url}${largest(svcImg[s.slug])}` }],
+    ld: [crumbsLd([['Home', ''], ['HVAC services', 'hvac-services'], [s.short, s.slug]]), faqLd(s.faq), { '@type': 'Service', '@id': serviceId(s.slug), name: s.schemaName, description: `${s.schemaDesc}, for homes in ${cityText}, TN.`, serviceType: s.short, provider: { '@id': `${site.url}/#business` }, areaServed: cities.map(placeLd), url: abs(s.slug), image: `${site.url}${largest(svcImg[s.slug])}` }],
+    mainEntity: serviceId(s.slug),
   }), { priority: '0.9' });
 }
 
 // ---------- Hub de zonas ----------
 add('service-areas', layout({
   slug: 'service-areas', heroImg: 'visit', title: 'HVAC Service Areas in Middle Tennessee | NexClima',
-  desc: `NexClima provides residential heating and AC service in ${cityText}, TN. Find your city.`,
+  desc: `NexClima provides residential heating and AC service in ${cityTextShort}, TN. Find your city.`,
   ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas']])],
-  body: `${hero({ img: 'visit', crumbs: '<a href="/">Home</a> / Service areas', h1: 'HVAC service areas in Middle Tennessee', lead: 'From our shop on Murfreesboro Road in La Vergne we serve eight cities across Rutherford, Davidson, Williamson and Wilson counties.' })}
+  body: `${hero({ img: 'visit', crumbs: '<a href="/">Home</a> / Service areas', h1: 'HVAC service areas in Middle Tennessee', lead: 'From our shop on Murfreesboro Road in La Vergne we serve eight cities and the Antioch community across Rutherford, Davidson, Williamson and Wilson counties.' })}
   ${quoteBar()}
   <section class="sec first"><div class="wrap">${head('Choose your city')}
   <div class="grid g2" data-stagger>${cities.map((c) => `<a class="card" href="${url(c.slug)}"><h3>${c.name}, TN</h3><p>${esc(c.drive)}. ZIP ${c.zips.join(', ')}.</p><span class="more">HVAC in ${c.name} <i>→</i></span></a>`).join('')}</div></div></section>
@@ -392,10 +411,11 @@ add('service-areas', layout({
 // ---------- Páginas de ciudad ----------
 // Foto de cada ciudad: Nashville tiene la suya; el resto rota para que no se repita la misma.
 const cityImgs = ['visit', 'hero', 'about', 'svc-maintenance'];
-const cityImgFor = { 'La Vergne': 'visit', Smyrna: 'yearround', Murfreesboro: 'winterhome', Nashville: 'nashville', Brentwood: 'coolhome', Franklin: 'familyroom', 'Mt. Juliet': 'thermostat', Lebanon: 'bedroom' };
+const cityImgFor = { 'La Vergne': 'visit', Smyrna: 'yearround', Murfreesboro: 'winterhome', Nashville: 'nashville', Brentwood: 'coolhome', Franklin: 'familyroom', 'Mt. Juliet': 'thermostat', Lebanon: 'bedroom', Antioch: 'svc-ac' };
+const cityByName = Object.fromEntries(cities.map((c) => [c.name, c]));
 cities.forEach((c, ci) => {
   const img = cityImgFor[c.name] || cityImgs[ci % cityImgs.length];
-  const faq = [
+  const faq = c.faq || [
     [`Do you offer AC and heating repair in ${c.name}, TN?`, `Yes. We repair, maintain and replace central air conditioners, heat pumps and furnaces for homes throughout ${c.name}, including ${c.areas.slice(0, 3).join(', ')}.`],
     [`How far is NexClima from ${c.name}?`, `${c.drive}. Call ${site.phone} and we’ll give you the earliest time available.`],
     [`Which ZIP codes in ${c.name} do you cover?`, `${c.zips.join(', ')}${c.zips.length > 1 ? ' and the areas around them' : ' and the surrounding area'}. If you’re unsure, just call and ask.`],
@@ -404,26 +424,37 @@ cities.forEach((c, ci) => {
     ['Do you work on commercial buildings?', 'No. We focus on homes only: houses, townhomes and condos.'],
   ];
   const body = `
-${hero({ img, crumbs: `<a href="/">Home</a> / <a href="/service-areas/">Service areas</a> / ${c.name}`, eyebrow: `${c.name}, ${c.county}`, h1: `HVAC repair &amp; AC service in <span class="hl">${c.name}, TN</span>`, lead: esc(c.intro), ticks: [esc(c.drive), 'Residential AC, heat pump and furnace service', 'The price explained before work starts'] })}
+${hero({ img, crumbs: `<a href="/">Home</a> / <a href="/service-areas/">Service areas</a> / ${c.name}`, eyebrow: `${c.name}, ${c.county}`, h1: c.h1 || `HVAC repair &amp; AC service in <span class="hl">${c.name}, TN</span>`, lead: esc(c.intro), ticks: [esc(c.drive), 'Residential AC, heat pump and furnace service', 'The price explained before work starts'] })}
 ${quoteBar({ title: `Request service in ${c.name}`, city: c.name })}
 <section class="sec first city-intro"><div class="wrap split">
   <div class="prose" data-reveal><h2>Heating and cooling for ${c.name} homes</h2>
     <p>${esc(c.local)}</p>
-    <p>Whatever the age of your home, our approach is the same: inspect the equipment, explain what we find and give you practical repair or replacement options with the price up front.</p></div>
-  <div data-reveal><h3>Neighborhoods we serve in ${c.name}</h3><ul class="tags">${c.areas.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+    <p>${esc(c.about || 'Whatever the age of your home, our approach is the same: inspect the equipment, explain what we find and give you practical repair or replacement options with the price up front.')}</p></div>
+  <div data-reveal><h3>Neighborhoods we serve in ${c.name}</h3><ul class="tags">${c.areas.map((a) => `<li>${cityByName[a] ? `<a href="${url(cityByName[a].slug)}">${esc(a)}</a>` : esc(a)}</li>`).join('')}</ul>
     <h3 style="margin-top:24px">ZIP codes</h3><ul class="tags">${c.zips.map((z) => `<li>${z}</li>`).join('')}</ul></div>
 </div></section>
-<section class="sec soft"><div class="wrap">${head(`HVAC services in ${c.name}`)}${serviceCards()}</div></section>
+<section class="sec soft"><div class="wrap">${head(`HVAC services in ${c.name}`)}${serviceCards(services, 'h3', c.serviceNotes)}</div></section>
+${c.problems ? `<section class="sec"><div class="wrap split">
+  ${head(`Common HVAC problems we fix in ${c.name}`, 'If one of these is happening at your house, a technician can usually find the cause in one visit.', book('Book a diagnosis', 'btn btn-sun', 'signs'))}
+  <ul class="signs" data-stagger>${c.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+</div></section>` : ''}
 ${howItWorks()}
 <section class="sec"><div class="wrap">${head('What Middle Tennessee homeowners say')}${reviewGrid([reviews[(ci * 2) % reviews.length], reviews[(ci * 2 + 1) % reviews.length]])}</div></section>
 ${faqBlock(faq, `HVAC service in ${c.name}: questions`)}
 <section class="sec soft"><div class="wrap">${head('Nearby areas we also serve')}
-<div class="areas" data-stagger>${c.nearby.map((n) => `<a href="${url(n)}">${cityBy[n].name}<span>${cityBy[n].county.replace(' County', ' Co.')}</span></a>`).join('')}<a href="/service-areas/">All areas<span>8 cities</span></a></div></div></section>
+<div class="areas" data-stagger>${c.nearby.map((n) => `<a href="${url(n)}">${cityBy[n].name}<span>${cityBy[n].county.replace(' County', ' Co.')}</span></a>`).join('')}<a href="/service-areas/">All areas<span>${areaCount}</span></a></div></div></section>
 ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online. Local team based in La Vergne.`)}`;
   add(c.slug, layout({
     slug: c.slug, heroImg: img, title: `HVAC Repair & AC Service in ${c.name}, TN | NexClima`,
-    desc: `Residential AC repair, heating repair, tune-ups and HVAC replacement in ${c.name}, TN (${c.zips.join(', ')}). Local team. Call ${site.phone}.`,
-    body, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq)],
+    desc: c.meta || `Residential AC repair, heating repair, tune-ups and HVAC replacement in ${c.name}, TN (${c.zips.join(', ')}). Local team. Call ${site.phone}.`,
+    body, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq), {
+      // Service de la zona: solo esta localidad; el HVACBusiness (#business) sigue siendo uno para todo el sitio.
+      '@type': 'Service', '@id': serviceId(c.slug), name: `Residential HVAC Services in ${c.name}, TN`,
+      description: `Residential AC repair, heating repair, tune-ups and HVAC system replacement for homes in ${c.name}, TN${c.partOf ? ` (part of ${c.partOf}, ${c.county})` : ''}. ${c.intro}`,
+      serviceType: services.map((x) => x.schemaName), provider: { '@id': `${site.url}/#business` }, areaServed: placeLd(c),
+      url: abs(c.slug), image: `${site.url}${largest(img)}`,
+    }],
+    mainEntity: serviceId(c.slug),
   }), { priority: '0.9' });
 });
 
@@ -518,7 +549,7 @@ ${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diag
 ${services.map((s) => `- [${s.short}](${abs(s.slug)}): ${s.card}`).join('\n')}
 
 ## Service areas
-${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.county}, ZIP ${c.zips.join(', ')}`).join('\n')}
+${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.partOf ? `community within ${c.partOf}, ` : ''}${c.county}, ZIP ${c.zips.join(', ')}`).join('\n')}
 
 ## More
 - [About NexClima](${abs('about-us')})

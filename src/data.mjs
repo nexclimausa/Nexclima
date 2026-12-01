@@ -89,6 +89,8 @@ export const issues = [
 export const services = [
   {
     slug: 'air-conditioning-services-in-middle-tennessee',
+    schemaName: 'Air Conditioning Repair', // nombre del Service en el schema (también en hasOfferCatalog)
+    schemaDesc: 'Residential air conditioning repair for central AC systems and heat pumps that won’t cool, freeze up, leak or short-cycle',
     short: 'AC Repair',
     nav: 'Air conditioning',
     icon: 'snow',
@@ -119,6 +121,8 @@ export const services = [
   },
   {
     slug: 'residential-heating-services',
+    schemaName: 'Residential Heating Services', // nombre del Service en el schema (también en hasOfferCatalog)
+    schemaDesc: 'Residential heating repair for heat pumps, gas furnaces, electric furnaces, heat strips and thermostats',
     short: 'Heating Repair',
     nav: 'Heating',
     icon: 'flame',
@@ -149,6 +153,8 @@ export const services = [
   },
   {
     slug: 'tune-ups-maintenance',
+    schemaName: 'HVAC Maintenance and Tune-Ups', // nombre del Service en el schema (también en hasOfferCatalog)
+    schemaDesc: 'Seasonal AC and heating tune-ups for homes: coil cleaning, electrical testing, refrigerant and airflow checks, drain flush and safety checks',
     short: 'Maintenance',
     nav: 'Tune-ups & maintenance',
     icon: 'wrench',
@@ -179,6 +185,8 @@ export const services = [
   },
   {
     slug: 'system-replacement',
+    schemaName: 'HVAC System Replacement', // nombre del Service en el schema (también en hasOfferCatalog)
+    schemaDesc: 'Replacement and installation of residential heat pumps, air conditioners and furnaces, sized to the home with a load calculation and duct inspection',
     short: 'Replacement',
     nav: 'New system installation',
     icon: 'house',
@@ -210,7 +218,10 @@ export const services = [
   },
 ];
 
-// Ciudades. Slugs con el patrón del sitio actual (hvac-services-<ciudad>-tn).
+// Zonas de servicio. Slugs con el patrón del sitio actual (hvac-services-<ciudad>-tn).
+// «partOf»: la zona no es una ciudad independiente sino una comunidad dentro de otra (Antioch es parte de Nashville).
+// Campos opcionales por zona (si faltan, la plantilla usa los genéricos): h1, meta, about (2.º párrafo), problems,
+// serviceNotes (texto de cada tarjeta de servicio) y faq (preguntas propias; se usan tal cual en el FAQPage).
 export const cities = [
   {
     slug: 'hvac-services-la-vergne-tn',
@@ -221,7 +232,7 @@ export const cities = [
     areas: ['Lake Forest', 'Waldron Road', 'Old Nashville Highway', 'Murfreesboro Road', 'Smyrna line'],
     intro: 'La Vergne is home base. Our shop is on Murfreesboro Road, so homeowners here get us the fastest of anywhere we work.',
     local: 'Many La Vergne neighborhoods were built from the 1980s through the 2000s, which means a lot of original heat pumps and air handlers are now at or past the end of their life. We see plenty of failed capacitors and worn blower motors in summer, and heat pumps that struggle in the January cold snaps.',
-    nearby: ['hvac-services-smyrna-tn', 'hvac-services-nashville-tn', 'hvac-services-murfreesboro-tn'],
+    nearby: ['hvac-services-smyrna-tn', 'hvac-services-nashville-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-antioch-tn'],
   },
   {
     slug: 'hvac-services-smyrna-tn',
@@ -300,6 +311,46 @@ export const cities = [
     local: 'Lebanon has older homes near the square and the university, and plenty of newer construction toward I-40. Older houses often need a look at the ductwork and insulation along with the equipment; on newer ones, regular maintenance keeps the warranty and the efficiency intact.',
     nearby: ['hvac-services-mt-juliet-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-nashville-tn'],
   },
+  {
+    // Añadida el 30-11-2026: NexClima confirma que Antioch es zona activa de servicio (se omitió en el sitio nuevo).
+    // Antioch es una comunidad de Nashville (Davidson County), no una ciudad: NexClima no tiene oficina allí.
+    slug: 'hvac-services-antioch-tn',
+    name: 'Antioch',
+    partOf: 'Nashville',
+    county: 'Davidson County',
+    zips: ['37013'],
+    drive: 'A short drive up Murfreesboro Pike or I-24 from our La Vergne shop',
+    areas: ['Hickory Hollow', 'Bell Road', 'Blue Hole Road', 'Murfreesboro Pike', 'Cane Ridge'],
+    h1: 'Heating &amp; AC Repair in <span class="hl">Antioch, TN</span>',
+    meta: 'Residential AC repair, heating repair, tune-ups and HVAC replacement in Antioch, TN. $99 diagnostic. Call NexClima at (615) 669-9287.',
+    intro: 'Antioch is part of Nashville, in southeast Davidson County, right next door to La Vergne. From our shop on Murfreesboro Road we repair, maintain and replace heating and cooling systems for Antioch homes.',
+    local: 'Antioch homes range from established subdivisions to townhomes, condos and newer construction toward Cane Ridge, and most of them depend on a central air conditioner or a heat pump through humid Nashville summers and cold January snaps. Whether you need AC repair, heating repair, a furnace or heat pump fixed, a seasonal tune-up or a new system, it’s the same local team that answers the phone.',
+    about: 'Every visit starts with a diagnosis. The technician tests the system, shows you what failed and gives you the price before any work starts. The diagnostic visit is $99, and it’s waived if you go ahead with the repair.',
+    problems: [
+      'AC running, but blowing warm air',
+      'Heat pump iced over or stuck in defrost',
+      'Furnace starts, then shuts off',
+      'Water leaking around the indoor unit',
+      'Weak airflow or rooms that never get comfortable',
+      'Power bill higher than last year',
+    ],
+    serviceNotes: {
+      'air-conditioning-services-in-middle-tennessee': 'AC repair in Antioch for central air conditioners and heat pumps that won’t cool, freeze up, leak or short-cycle.',
+      'residential-heating-services': 'Heating repair in Antioch: heat pumps, gas furnaces, electric furnaces and heat strips.',
+      'tune-ups-maintenance': 'Spring AC and fall heating tune-ups for Antioch homes, to catch weak parts before they fail.',
+      'system-replacement': 'HVAC replacement in Antioch: new heat pumps, air conditioners and furnaces sized to your home.',
+    },
+    faq: [
+      ['Does NexClima provide AC repair in Antioch, TN?', 'Yes. Antioch is one of the areas we serve from our shop in La Vergne. We repair central air conditioners and heat pumps of every major brand, including systems that run but blow warm air, freeze up, leak water or won’t start.'],
+      ['How much does an HVAC diagnostic visit cost in Antioch?', 'The diagnostic visit is $99, the same as everywhere we work. If you go ahead with the repair, you only pay for the repair: the $99 is waived. You get the price before any work starts.'],
+      ['Do you offer same-day HVAC repair in Antioch?', 'Same-day service is available, depending on that day’s schedule. Call (615) 669-9287 and we’ll give you the earliest time we have.'],
+      ['Do you repair furnaces and heat pumps in Antioch?', 'Yes. We repair heat pumps, gas furnaces and electric furnaces, from defrost and refrigerant problems to ignitors, flame sensors, heat strips and thermostats.'],
+      ['How often should I schedule HVAC maintenance in Antioch?', 'Twice a year: the cooling side in spring and the heating side in fall. If your home has a heat pump, which runs all year, both visits matter.'],
+      ['Can NexClima replace my residential HVAC system?', 'Yes. We size the new heat pump, air conditioner or furnace to your home, check the ductwork you already have and show you the options side by side. Installation work has a 1-year warranty, and the equipment carries the manufacturer’s 5–10 year parts warranty.'],
+      ['How can I schedule HVAC service in Antioch?', 'Call or text (615) 669-9287, message us on WhatsApp, use the form on this page or book online. We’re open Monday to Saturday, 8:00 AM to 5:00 PM.'],
+    ],
+    nearby: ['hvac-services-nashville-tn', 'hvac-services-la-vergne-tn', 'hvac-services-smyrna-tn'],
+  },
 ];
 
 export const homeFaq = [
@@ -309,7 +360,7 @@ export const homeFaq = [
   ['Why is airflow weak in some rooms?', 'Usually a dirty filter or coil, a blower problem, closed or blocked vents, or leaky or undersized ductwork. We measure airflow to find which one it is.'],
   ['How often should I service my HVAC system?', 'Twice a year: cooling in spring, heating in fall. Heat pumps work all year, so both visits matter.'],
   ['Do you work on commercial buildings?', 'No. We focus on homes: houses, townhomes and condos, and the people who live in them.'],
-  ['Which areas do you serve?', 'La Vergne, Smyrna, Murfreesboro, Nashville, Brentwood, Franklin, Mt. Juliet and Lebanon, and the communities in between.'],
+  ['Which areas do you serve?', 'La Vergne, Smyrna, Murfreesboro, Nashville (including Antioch), Brentwood, Franklin, Mt. Juliet and Lebanon, and the communities in between.'],
 ];
 
 // Ofertas vigentes, confirmadas por NexClima (28-11-2026). Sin fecha de caducidad: no la pongas en la web.
