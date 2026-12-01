@@ -84,8 +84,8 @@ export const xmasCss = `
 .xmas .hero::after,.xmas .cta-band::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:${snow} 0 0/220px 220px}
 .xmas .hero::after{z-index:-1;transition:opacity 1.2s}.xmas .hero.snowing::after{opacity:0}
 .xmas-wreath{display:none}
-@media (min-width:1000px){.xmas .cta-band .wrap>div:first-child{max-width:calc(100% - 170px)}.xmas-wreath{display:block;position:absolute;right:0;top:50%;width:120px;height:auto;transform:translateY(-50%);filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}}
+@media (min-width:1000px){.xmas .cta-band .wrap{padding-right:calc(var(--pad) + 150px)}.xmas-wreath{display:block;position:absolute;right:var(--pad);top:50%;width:120px;height:auto;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}}
 .xmas-foot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:-28px 0 34px;padding-bottom:24px;border-bottom:1px solid #1d3149;text-align:center}
 .xmas-foot p{color:#ffd27a;font-weight:600;margin:0}
-.xmas-sleigh{width:min(300px,80%);height:auto}
+.xmas-sleigh{width:min(300px,80%);height:auto;pointer-events:none}
 `;

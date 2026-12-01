@@ -45,6 +45,9 @@ export const site = {
   // Financiación: confirmada por NexClima (28-11-2026). null = no se muestra.
   // Nunca añadir entidad, TAE, cuotas, plazos ni aprobación sin el dato real.
   financing: 'Financing options available',
+  // Idiomas de atención al cliente: confirmado por NexClima (01-12-2026) que atienden en inglés y en español.
+  // No implica que Housecall Pro ni el formulario estén en español: solo la atención por teléfono, texto y WhatsApp.
+  languages: ['English', 'Spanish'],
   responseTime: 'the same day', // confirmado 27-11-2026: servicio el mismo día
   // Auditoría H-08: crear service@nexclima.us y ponerlo aquí en lugar del Gmail.
 };
@@ -89,6 +92,7 @@ export const issues = [
 export const services = [
   {
     slug: 'air-conditioning-services-in-middle-tennessee',
+    es: { h: 'Reparación de aire acondicionado en español', p: '¿Su aire acondicionado no enfría, se congela o gotea agua? Reparamos aires acondicionados centrales y bombas de calor (heat pumps) de todas las marcas principales. Llámenos y hable en español: le explicamos qué falló y cuánto cuesta la reparación antes de empezar.' }, // bloque en español (lang="es") de esta página
     schemaName: 'Air Conditioning Repair', // nombre del Service en el schema (también en hasOfferCatalog)
     schemaDesc: 'Residential air conditioning repair for central AC systems and heat pumps that won’t cool, freeze up, leak or short-cycle',
     short: 'AC Repair',
@@ -121,6 +125,7 @@ export const services = [
   },
   {
     slug: 'residential-heating-services',
+    es: { h: 'Reparación de calefacción en español', p: 'Si la casa no se calienta, reparamos bombas de calor, hornos de gas (furnaces) y calefacción eléctrica. Le atendemos en español por teléfono, mensaje de texto o WhatsApp, y le damos el precio antes de cualquier trabajo.' }, // bloque en español (lang="es") de esta página
     schemaName: 'Residential Heating Services', // nombre del Service en el schema (también en hasOfferCatalog)
     schemaDesc: 'Residential heating repair for heat pumps, gas furnaces, electric furnaces, heat strips and thermostats',
     short: 'Heating Repair',
@@ -153,6 +158,7 @@ export const services = [
   },
   {
     slug: 'tune-ups-maintenance',
+    es: { h: 'Mantenimiento de aire acondicionado y calefacción', p: 'Recomendamos dos visitas al año: el aire acondicionado en primavera y la calefacción en otoño. Limpiamos los serpentines, revisamos las piezas eléctricas, el refrigerante y el flujo de aire, y le explicamos el resultado en español.' }, // bloque en español (lang="es") de esta página
     schemaName: 'HVAC Maintenance and Tune-Ups', // nombre del Service en el schema (también en hasOfferCatalog)
     schemaDesc: 'Seasonal AC and heating tune-ups for homes: coil cleaning, electrical testing, refrigerant and airflow checks, drain flush and safety checks',
     short: 'Maintenance',
@@ -185,6 +191,7 @@ export const services = [
   },
   {
     slug: 'system-replacement',
+    es: { h: 'Instalación de aire acondicionado y calefacción', p: 'Cuando ya no conviene reparar, calculamos el equipo adecuado para su casa, revisamos los ductos y le mostramos las opciones con sus precios, en español. La instalación tiene 1 año de garantía y el equipo, la garantía de piezas del fabricante de 5 a 10 años.' }, // bloque en español (lang="es") de esta página
     schemaName: 'HVAC System Replacement', // nombre del Service en el schema (también en hasOfferCatalog)
     schemaDesc: 'Replacement and installation of residential heat pumps, air conditioners and furnaces, sized to the home with a load calculation and duct inspection',
     short: 'Replacement',
@@ -225,6 +232,7 @@ export const services = [
 export const cities = [
   {
     slug: 'hvac-services-la-vergne-tn',
+    es: { h: 'Aire acondicionado y calefacción en La Vergne', p: '¿Necesita reparación de aire acondicionado o calefacción en La Vergne, TN? Nuestro taller está en Murfreesboro Road, aquí mismo en La Vergne, y le atendemos en español para ayudarle a diagnosticar y resolver los problemas de su sistema HVAC residencial.' }, // bloque en español (lang="es")
     name: 'La Vergne',
     county: 'Rutherford County',
     zips: ['37086'],
@@ -236,6 +244,7 @@ export const cities = [
   },
   {
     slug: 'hvac-services-smyrna-tn',
+    es: { h: 'Servicio HVAC en español en Smyrna', p: 'Smyrna está justo al lado de nuestro taller en La Vergne. Llámenos o escríbanos por mensaje de texto o WhatsApp en español para reparar o dar mantenimiento a su aire acondicionado, bomba de calor o calefacción.' }, // bloque en español (lang="es")
     name: 'Smyrna',
     county: 'Rutherford County',
     zips: ['37167'],
@@ -247,6 +256,7 @@ export const cities = [
   },
   {
     slug: 'hvac-services-murfreesboro-tn',
+    es: { h: 'Servicio HVAC en español en Murfreesboro', p: 'Desde Blackman hasta la zona de MTSU, damos servicio a casas y viviendas de alquiler en Murfreesboro. Si usted o sus inquilinos prefieren hablar en español, llámenos: también hacemos el mantenimiento anual que evita muchas averías de verano.' }, // bloque en español (lang="es")
     name: 'Murfreesboro',
     county: 'Rutherford County',
     zips: ['37127', '37128', '37129', '37130'],
@@ -258,6 +268,7 @@ export const cities = [
   },
   {
     slug: 'hvac-services-nashville-tn',
+    es: { h: 'Servicio de aire acondicionado y calefacción en Nashville', p: 'Atendemos casas en Nashville, de Donelson y Hermitage a Crieve Hall. Si prefiere hablar en español, llámenos: le explicamos el problema de su aire acondicionado o calefacción y el precio antes de empezar el trabajo.' }, // bloque en español (lang="es")
     name: 'Nashville',
     county: 'Davidson County',
     zips: ['37013', '37211', '37217', '37214', '37076'],
@@ -315,6 +326,7 @@ export const cities = [
     // Añadida el 30-11-2026: NexClima confirma que Antioch es zona activa de servicio (se omitió en el sitio nuevo).
     // Antioch es una comunidad de Nashville (Davidson County), no una ciudad: NexClima no tiene oficina allí.
     slug: 'hvac-services-antioch-tn',
+    es: { h: 'Reparación de aire acondicionado y calefacción en Antioch', p: 'Antioch queda muy cerca de nuestro taller en La Vergne, por Murfreesboro Pike o la I-24. Llámenos y hable en español: reparamos, damos mantenimiento y reemplazamos aires acondicionados, bombas de calor y hornos (furnaces) en casas de Antioch. La visita de diagnóstico cuesta $99 y no se cobra si hacemos la reparación.' }, // bloque en español (lang="es")
     name: 'Antioch',
     partOf: 'Nashville',
     county: 'Davidson County',
@@ -360,6 +372,7 @@ export const homeFaq = [
   ['Why is airflow weak in some rooms?', 'Usually a dirty filter or coil, a blower problem, closed or blocked vents, or leaky or undersized ductwork. We measure airflow to find which one it is.'],
   ['How often should I service my HVAC system?', 'Twice a year: cooling in spring, heating in fall. Heat pumps work all year, so both visits matter.'],
   ['Do you work on commercial buildings?', 'No. We focus on homes: houses, townhomes and condos, and the people who live in them.'],
+  ['Do you offer service in Spanish?', 'Yes. We speak English and Spanish, so you can call, text or WhatsApp us in either language. Se habla español.'],
   ['Which areas do you serve?', 'La Vergne, Smyrna, Murfreesboro, Nashville (including Antioch), Brentwood, Franklin, Mt. Juliet and Lebanon, and the communities in between.'],
 ];
 

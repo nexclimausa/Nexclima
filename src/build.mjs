@@ -157,7 +157,7 @@ function quoteBar({ title = 'Request service', city = '' } = {}) {
       <button type="submit" class="btn btn-sun">Request service</button>
     </div>
     <div class="form-msg" role="alert"></div>
-    <p class="form-note">Want to pick a time yourself? <a href="#book" data-hcp-booking="true" data-loc="form">Book online</a> · We never share your number · <a href="/privacy-policy/">Privacy</a> · Prefer to talk? <a href="${site.phoneHref}" data-loc="form">${site.phone}</a> or <a href="${site.whatsapp}" data-loc="form" rel="noopener">WhatsApp</a></p>
+    <p class="form-note">Want to pick a time yourself? <a href="#book" data-hcp-booking="true" data-loc="form">Book online</a> · We never share your number · <a href="/privacy-policy/">Privacy</a> · Prefer to talk? <a href="${site.phoneHref}" data-loc="form">${site.phone}</a> or <a href="${site.whatsapp}" data-loc="form" rel="noopener">WhatsApp</a>${site.languages ? ` · ${esHi}` : ''}</p>
   </form>
   <div class="thanks" role="status">${icon('ok')}<div><h3>Request received</h3><p>${esc(afterSend)} If it’s urgent, call <a href="${site.phoneHref}">${site.phone}</a>.</p></div></div>
 </div></div>`;
@@ -192,6 +192,11 @@ const business = {
     itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', '@id': serviceId(s.slug), name: s.schemaName, url: abs(s.slug) } })),
   },
   founder: site.founders.map((n) => ({ '@type': 'Person', name: n })),
+  // Atención al cliente en inglés y español (confirmado por NexClima). Códigos BCP 47 en knowsLanguage.
+  ...(site.languages ? {
+    knowsLanguage: site.languages.map((l) => ({ English: 'en', Spanish: 'es' })[l] || l),
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: '+1-615-669-9287', availableLanguage: site.languages },
+  } : {}),
   ...(site.hoursConfirmed ? { openingHours: site.hours.map((h) => h.schema) } : {}),
 };
 const website = { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url + '/', name: site.name, publisher: { '@id': `${site.url}/#business` } };
@@ -226,7 +231,6 @@ ${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${src
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2238">
-<meta name="geo.region" content="US-TN"><meta name="geo.placename" content="La Vergne">
 <link rel="icon" href="/favicon.png" type="image/png">
 ${animBoot}
 <style>${css}${xmas ? xmasCss : ''}</style>
@@ -301,6 +305,10 @@ const assurance = () => {
   return blocks.length ? `<section class="sec soft assure" aria-label="Warranty${site.financing ? ' and financing' : ''}"><div class="wrap"><div class="assure-grid${blocks.length > 1 ? ' two' : ''}" data-stagger>${blocks.join('')}</div></div></section>` : '';
 };
 
+// Bloque en español (lang="es") con texto propio de cada página. Solo atención por teléfono, texto y WhatsApp.
+const esBox = (e, loc, soft = true) => (e ? `<section class="sec ${soft ? 'soft ' : ''}assure" lang="es" aria-label="Servicio en español"><div class="wrap"><div class="assure-grid" data-stagger><div class="assure-item">${icon('chat')}<div><h2>${esc(e.h)}</h2><p>${esc(e.p)}</p><a class="btn btn-ghost" href="${site.phoneHref}" data-loc="${loc}">${icon('phone')} ${site.phone}</a></div></div></div></div></section>` : '');
+const esHi = '<span lang="es">Se habla español</span>';
+
 const areasGrid = (list = cities) => `<div class="areas" data-stagger>${list.map((c) => `<a href="${url(c.slug)}">${c.name}<span>${c.county.replace(' County', ' Co.')}</span></a>`).join('')}</div>`;
 
 const faqBlock = (faq, title = 'Frequently asked questions') => `<section class="sec"><div class="wrap split top">
@@ -349,6 +357,7 @@ ${assurance()}
       <li>${icon('shield')}<span><strong>Honest recommendations.</strong> If a repair makes more sense than a new system, we tell you.</span></li>
       <li>${icon('house')}<span><strong>Clean work.</strong> Shoe covers inside and the work area cleaned up before we leave.</span></li>
       <li>${icon('chat')}<span><strong>Easy to reach.</strong> Call, text or <a href="${site.whatsapp}" rel="noopener" data-loc="about">WhatsApp</a> the same local number.</span></li>
+      ${site.languages ? `<li>${icon('users')}<span><strong>We speak English and Spanish.</strong> <span lang="es">Se habla español: llámenos y le atendemos en español.</span></span></li>` : ''}
     </ul>
     <a class="btn btn-ghost" href="/about-us/">About our team</a></div>
   <div class="frame" data-reveal>${pic('about', '(max-width: 900px) 92vw, 560px')}</div>
@@ -384,6 +393,7 @@ ${quoteBar({ title: `Book ${s.short.toLowerCase()}` })}
   <div class="grid g2" data-stagger>${s.work.map(([h, p]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
 </div></section>
 ${howItWorks()}
+${esBox(s.es, 'service-es')}
 <section class="sec"><div class="wrap">${head('Reviews from local homeowners')}${reviewGrid(reviews.slice(0, 2))}</div></section>
 <section class="sec soft"><div class="wrap">${head(`${s.short} near you`, `We provide ${s.short.toLowerCase()} in these Middle Tennessee cities.`)}${areasGrid()}</div></section>
 ${faqBlock(s.faq, `${s.short} questions`)}
@@ -439,6 +449,7 @@ ${c.problems ? `<section class="sec"><div class="wrap split">
   <ul class="signs" data-stagger>${c.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 </div></section>` : ''}
 ${howItWorks()}
+${esBox(c.es, 'city-es')}
 <section class="sec"><div class="wrap">${head('What Middle Tennessee homeowners say')}${reviewGrid([reviews[(ci * 2) % reviews.length], reviews[(ci * 2 + 1) % reviews.length]])}</div></section>
 ${faqBlock(faq, `HVAC service in ${c.name}: questions`)}
 <section class="sec soft"><div class="wrap">${head('Nearby areas we also serve')}
@@ -473,6 +484,7 @@ add('about-us', layout({
       <li>${icon('shield')}<span><strong>Honest recommendations.</strong> Repair when repair makes sense; replacement only when it really pays off.</span></li>
       <li>${icon('chat')}<span><strong>Clear communication.</strong> You know what we found, what it costs and what happens next.</span></li>
       <li>${icon('house')}<span><strong>Homeowner first.</strong> Shoe covers, a clean work area and respect for your home.</span></li>
+      ${site.languages ? `<li>${icon('users')}<span><strong>English and Spanish.</strong> <span lang="es">Se habla español: llámenos y le atendemos en español.</span></span></li>` : ''}
     </ul>
   </div></section>
   <section class="sec soft"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
@@ -487,7 +499,8 @@ add('contact-us', layout({
   body: `${hero({ crumbs: '<a href="/">Home</a> / Contact', h1: 'Contact NexClima', lead: 'The fastest way to get help is to call. You can also text, send a WhatsApp message or use the form.', call: false,
     ticks: [`<a style="color:#fff" href="${site.phoneHref}" data-loc="contact">${site.phone}</a> · call or <a style="color:#fff" href="${site.sms}" data-loc="contact">text</a>`, `<a style="color:#fff" href="${site.whatsapp}" rel="noopener" data-loc="contact">Message us on WhatsApp</a>`, `${esc(site.street)}, ${esc(site.city)}, ${site.region} ${site.zip} · <a style="color:#fff" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`NexClima ${site.street} ${site.city} TN ${site.zip}`)}" rel="noopener" target="_blank">Get directions</a>`, ...(site.hoursConfirmed ? [site.hours.map((h) => `${h.days}: ${h.time}`).join(' · ')] : [])] })}
   ${quoteBar()}
-  <section class="sec soft first"><div class="wrap">${head('Areas we serve')}${areasGrid()}</div></section>`,
+  <section class="sec soft first"><div class="wrap">${head('Areas we serve')}${areasGrid()}</div></section>
+  ${site.languages ? esBox({ h: 'Atención en español', p: '¿Prefiere hablar en español? Llámenos o escríbanos por mensaje de texto o WhatsApp al mismo número. Le ayudamos a programar la visita y le explicamos el problema y el precio en español.' }, 'contact-es', false) : ''}`,
 }), { priority: '0.6' });
 
 // ---------- Ofertas ----------
@@ -528,26 +541,59 @@ writeFileSync(join(out, '404.html'), layout({ slug: '404', title: 'Page not foun
   body: `<section class="sec"><div class="wrap prose"><h1>We couldn’t find that page</h1><p>Need heating or AC help? Call <a href="${site.phoneHref}">${site.phone}</a> or start from our <a href="/">home page</a>.</p></div></section>` }));
 
 
-const today = new Date().toISOString().slice(0, 10);
-writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.sitemap).map((p) => `<url><loc>${abs(p.slug)}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
+// lastmod real por página (no la fecha de cada despliegue). La huella de una página es su title, su description, su
+// JSON-LD y el texto visible de <main>: cambia solo si cambia el contenido (no por CSS, decoración ni versión del JS).
+// src/lastmod.json guarda { slug: { hash, date } }. El build en local lo actualiza (fecha UTC de hoy para las páginas
+// cuya huella cambió) y se sube con el commit. En Cloudflare no se escribe: si una huella no coincide (alguien olvidó
+// subir lastmod.json), esa URL sale SIN lastmod en vez de con una fecha inventada, y el build lo avisa.
+const lmFile = join(root, 'src/lastmod.json');
+const lmOld = existsSync(lmFile) ? JSON.parse(readFileSync(lmFile, 'utf8')) : {};
+const lmNew = {};
+const todayUtc = new Date().toISOString().slice(0, 10);
+const fingerprint = (html) => {
+  const pick = (re) => (html.match(re) || [, ''])[1];
+  const main = pick(/<main id="main">([\s\S]*)<\/main>/).replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return createHash('sha256').update([pick(/<title>(.*?)<\/title>/), pick(/<meta name="description" content="(.*?)">/), pick(/<script type="application\/ld\+json">(.*?)<\/script>/), main].join('\n')).digest('hex').slice(0, 16);
+};
+const missingLastmod = [];
+const lastmod = (p) => {
+  const hash = fingerprint(p.html);
+  const prev = lmOld[p.slug || '/'];
+  if (prev && prev.hash === hash) { lmNew[p.slug || '/'] = prev; return prev.date; }
+  if (!onCloudflare) { lmNew[p.slug || '/'] = { hash, date: todayUtc }; return todayUtc; }
+  missingLastmod.push(abs(p.slug));
+  return '';
+};
+const sitemapPages = pages.filter((p) => p.sitemap);
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.map((p) => { const d = lastmod(p); return `<url><loc>${abs(p.slug)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}<priority>${p.priority}</priority></url>`; }).join('\n')}\n</urlset>\n`);
+if (!onCloudflare && JSON.stringify(lmNew) !== JSON.stringify(lmOld)) writeFileSync(lmFile, JSON.stringify(lmNew, null, 2) + '\n');
+if (missingLastmod.length) console.warn(`AVISO: src/lastmod.json no está al día; sin lastmod en ${missingLastmod.length} URL(s). Ejecuta npm run build en local y sube src/lastmod.json.`);
 writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
   : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
-writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n`);
+writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n`);
 writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n/favicon.ico  /favicon.png  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
 
 // llms.txt: resumen en texto para buscadores con IA (ChatGPT, Perplexity, Claude…). Solo datos de data.mjs.
-writeFileSync(join(out, 'llms.txt'), `# ${site.name}
+// Puntuación tipográfica pasada a ASCII (’ – “ …) para que se lea bien aunque un cliente ignore el charset; las letras
+// del español (á, é, ñ, ¿) necesitan UTF-8, que se declara en _headers (Content-Type: text/plain; charset=utf-8).
+const ascii = (t) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...').replace(/ /g, ' ');
+const langs = site.languages ? site.languages.join(' and ') : '';
+writeFileSync(join(out, 'llms.txt'), ascii(`# ${site.name}
 
-> ${site.legalName} is a residential-only heating and air conditioning (HVAC) company based in ${site.city}, Tennessee. It repairs, maintains and replaces central air conditioners, heat pumps and furnaces for homes in ${cityText}.
+> ${site.legalName} is a residential-only heating and air conditioning (HVAC) company based in ${site.city}, Tennessee. It repairs, maintains and replaces central air conditioners, heat pumps and furnaces for homes in ${cityText}.${langs ? ` Customer service in ${langs}.` : ''}
 
-- Phone: ${site.phone}
+- Phone: ${site.phone} (call, text or WhatsApp)
 - Address: ${site.street}, ${site.city}, ${site.region} ${site.zip}
-- Book online or request service: ${site.url}/#book
-${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}
+${site.hoursConfirmed ? `- Hours: ${site.hours.map((h) => `${h.days}, ${h.time}`).join('; ')}\n` : ''}${langs ? `- Languages: ${langs} (se habla español)\n` : ''}- Book online or request service: ${site.url}/#book
+${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available, depending on the day's schedule\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}
 ## Services
+- [All residential HVAC services](${abs('hvac-services')})
 ${services.map((s) => `- [${s.short}](${abs(s.slug)}): ${s.card}`).join('\n')}
-
+${site.languages ? `
+## En español
+NexClima atiende en inglés y en español. Reparación de aire acondicionado y calefacción, mantenimiento e instalación de equipos para casas en ${cityText.replace(' and ', ' y ')}. Llame o escriba (texto o WhatsApp) al ${site.phone}.
+` : ''}
 ## Service areas
 ${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.partOf ? `community within ${c.partOf}, ` : ''}${c.county}, ZIP ${c.zips.join(', ')}`).join('\n')}
 
@@ -555,6 +601,6 @@ ${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.partOf ? `community 
 - [About NexClima](${abs('about-us')})
 - [Contact](${abs('contact-us')})
 - [All service areas](${abs('service-areas')})
-`);
+${specialsConfirmed && specials.length ? `- [Current specials](${abs('specials')}): ${specials.map((o) => `${o.title} (${o.price})`).join('; ')}\n` : ''}`));
 
 console.log(`OK: ${pages.length + 1} páginas en dist/${staging ? ' · PRUEBAS (noindex)' : ''} · CSS ${Math.round(css.length / 1024)} KB · JS ${Math.round(readFileSync(join(out, 'app.js')).length / 1024)} KB`);
