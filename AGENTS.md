@@ -69,7 +69,8 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
   No cargues Analytics, píxeles ni etiquetas de anuncios sin pasar por ese permiso.
 
 ## Antes de dar un cambio por terminado
-1. `npm run build` sin errores.
+1. `npm run build` sin errores. Si cambió el contenido de alguna página, el build actualiza `src/lastmod.json` (fecha
+   real de cada URL en el sitemap): **súbelo en el mismo commit**. Si no, esas URLs salen sin `lastmod` y el build lo avisa.
 2. Mira las páginas afectadas en local a ancho de ordenador (1440 px) y de móvil (390 px): nada cortado, nada fuera
    del margen, el formulario visible en el primer pantallazo en ordenador.
 3. Si tocaste el formulario o el filtro, prueba un envío bueno y uno de spam.

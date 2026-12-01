@@ -4,6 +4,8 @@ Sitio estático, rápido y sin WordPress, con 21 páginas, Tailwind CSS y animac
 unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa unos 9 MB y hace 84).
 
 ## Cómo se usa
+- `lastmod` del sitemap: cada URL lleva la fecha en que cambió de verdad su contenido (title, description, JSON-LD y
+  texto visible). Se guarda en `src/lastmod.json`, que el build en local actualiza; súbelo junto con el cambio.
 - Datos y textos: `src/data.mjs`. Estilos (Tailwind v4): `src/styles.css`. Animaciones y formulario (Motion): `src/app.js`.
 - La primera vez: `npm install`. Para generar el sitio: `npm run build` → sale en `dist/`.
 - Imágenes: originales en `img-src/` (hechas con Gemini: `node src/gemini-image.mjs`), versiones ligeras con
