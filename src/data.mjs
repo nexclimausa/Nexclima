@@ -26,6 +26,22 @@ export const site = {
     instagram: 'https://www.instagram.com/Nexclima.us',
   },
   reviewsUrl: 'https://maps.google.com/?cid=15340710423373047795', // ficha de Google de Nexclima Inc
+  // Perfiles externos del negocio para «sameAs» del HVACBusiness (schema). Lista curada, no un listado de directorios.
+  // Aprobados por NexClima el 04-12-2026 tras revisarlos a mano (detalle en el PR #7). Sin URLs con utm_: sameAs son
+  // perfiles del negocio, no enlaces hacia esta web.
+  // - Pendientes (no añadir hasta que NexClima lo apruebe): Bing Places (publicación en curso), Apple Business Connect
+  //   (aprobación), Dun & Bradstreet (cambio de dirección pendiente), BuildZoom y CityOf (dirección antigua), SICCODE.
+  // - Nunca: hvacinnashville.com (petición expresa de NexClima).
+  sameAs: [
+    'https://maps.google.com/?cid=15340710423373047795', // Perfil de Empresa de Google (= reviewsUrl)
+    'https://www.facebook.com/nexclima.us', // dirección corregida por NexClima (04-12-2026)
+    'https://www.instagram.com/Nexclima.us/',
+    'https://nextdoor.com/pages/nexclima-la-vergne-tn/',
+    'https://www.thumbtack.com/tn/la-vergne/ducts-and-vents/nexclima-inc/service/436361454611619841', // cuenta anterior a 2023, propiedad confirmada
+    'https://www.showmelocal.com/36774079-nexclima-inc-la-vergne', // verificado a mano por NexClima (la web bloquea bots)
+    'https://www.manta.com/c/m1wh6gc/nexclima-inc', // domingo cerrado corregido; «Murfreesboro» es solo la etiqueta del mapa
+    'https://www.yelp.com/biz/nexclima-la-vergne', // URL confirmada por NexClima
+  ],
   // Destino del formulario: el Worker de Cloudflare que filtra el spam (worker/lead.js) y envía los leads buenos
   // por correo (Resend) a nexclima.usa@gmail.com.
   formEndpoint: '/api/lead',
@@ -376,14 +392,27 @@ export const homeFaq = [
   ['Which areas do you serve?', 'La Vergne, Smyrna, Murfreesboro, Nashville (including Antioch), Brentwood, Franklin, Mt. Juliet and Lebanon, and the communities in between.'],
 ];
 
-// Ofertas vigentes, confirmadas por NexClima (28-11-2026). Sin fecha de caducidad: no la pongas en la web.
-export const specials = [
-  {
-    title: 'Precision tune-up',
+// Precio del tune-up, confirmado por NexClima el 04-12-2026: $99 es el precio normal; $79 es la promoción de invierno
+// del tune-up de calefacción, hasta el 31-01-2027 (hora del Centro, Tennessee). El build compara la fecha de hoy en
+// Tennessee con «ends»: dentro de plazo muestra la promoción y, pasado el plazo, solo el precio normal (ver build.mjs).
+export const tuneUp = {
+  title: 'Precision tune-up',
+  regular: '$99',
+  text: 'AC or heating tune-up: coil cleaning, electrical testing, refrigerant and airflow check, drain flush and a written report.',
+  promo: {
+    title: 'Winter Special — Precision Heating Tune-Up',
+    short: 'winter heating tune-up', // para la franja de la portada
     price: '$79',
-    was: '$129',
-    text: 'AC or heating tune-up: coil cleaning, electrical testing, refrigerant and airflow check, drain flush and a written report.',
+    save: '$20',
+    ends: '2027-01-31', // último día de la oferta, incluido
+    text: 'Heating tune-up for furnaces and heat pumps: electrical testing, airflow and refrigerant checks, safety controls and a written report.',
   },
+};
+
+// Ofertas de /specials/. La primera es el tune-up (precio normal o promoción según la fecha). Las ofertas no llevan
+// fecha de caducidad salvo la promoción del tune-up.
+export const specials = [
+  { tuneUp: true },
   {
     title: 'Second opinion on a replacement quote',
     price: 'Free',

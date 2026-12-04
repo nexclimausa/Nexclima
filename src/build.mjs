@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as esbuild from 'esbuild';
 import { santaHat, wreath, sleigh, xmasCss } from './xmas.mjs';
-import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed } from './data.mjs';
+import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed, tuneUp } from './data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
@@ -34,6 +34,28 @@ const isProd = !onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && pro
 const staging = !isProd;
 
 const xmas = site.season === 'christmas';
+
+// ---------- Promoción del tune-up con fecha de fin ----------
+// La fecha se mira en Tennessee (America/Chicago). Dentro de plazo, el build genera la promoción; pasado el plazo, solo
+// el precio normal (HTML, franja de la portada y llms.txt). Al ser una web estática, el cambio se publica en el primer
+// build posterior al fin de la oferta. Mientras tanto, src/app.js oculta en el navegador la promoción caducada
+// (data-promo-until) por si nadie ha vuelto a publicar. PROMO_TODAY=AAAA-MM-DD fuerza la fecha (solo para pruebas).
+const tnDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const todayTN = process.env.PROMO_TODAY || tnDate(new Date());
+const promoOn = Boolean(tuneUp.promo) && todayTN <= tuneUp.promo.ends;
+const promoEndUtc = (() => { // medianoche (hora de Tennessee) del día siguiente al último día de la oferta, en UTC
+  if (!tuneUp.promo) return '';
+  const next = new Date(Date.parse(`${tuneUp.promo.ends}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeZoneName: 'shortOffset' }).formatToParts(new Date(`${next}T12:00:00Z`)).find((x) => x.type === 'timeZoneName').value; // «GMT-6»
+  const [, sign, h] = off.match(/GMT([+-])(\d+)/);
+  return new Date(`${next}T00:00:00${sign}${h.padStart(2, '0')}:00`).toISOString();
+})();
+const longDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const offers = specials.map((o) => (!o.tuneUp ? o : promoOn
+  ? { promo: true, title: tuneUp.promo.title, price: tuneUp.promo.price, regular: tuneUp.regular, save: tuneUp.promo.save, text: tuneUp.promo.text, until: longDate(tuneUp.promo.ends) }
+  : { title: tuneUp.title, price: tuneUp.regular, text: tuneUp.text, cta: 'Book a tune-up' }));
+// Atributos para que el navegador cambie al precio normal si la página es anterior al fin de la oferta.
+const promoAttr = (regular) => ` data-promo-until="${promoEndUtc}"${regular != null ? ` data-regular="${esc(regular)}"` : ''}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const url = (slug) => (slug ? `/${slug}/` : '/');
 const abs = (slug) => site.url + url(slug);
@@ -183,8 +205,8 @@ const business = {
   priceRange: '$$',
   address: { '@type': 'PostalAddress', streetAddress: site.street, addressLocality: site.city, addressRegion: site.region, postalCode: site.zip, addressCountry: 'US' },
   areaServed: cities.map(placeLd),
-  // Perfiles oficiales + ficha de Google (la misma URL que el enlace «Google reviews» de la web).
-  sameAs: [...Object.values(site.social), site.reviewsUrl],
+  // Perfiles externos verificados: lista curada en data.mjs (site.sameAs), sin duplicados.
+  sameAs: [...new Set(site.sameAs)],
   // Catálogo de servicios: cada Service tiene el mismo @id que en su página (URL#service). Sin precios: no hay fijos.
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
@@ -275,7 +297,7 @@ const proofStrip = () => `<section class="proof" aria-label="Why homeowners choo
   <div class="item">${icon('users')}<span><b>${site.homeownersServed} homeowners</b><span>served in Middle Tennessee</span></span></div>
   <div class="item">${icon('house')}<span><b>100% residential</b><span>homes only, no commercial jobs</span></span></div>
   <div class="item">${icon('pin')}<span><b>Local to La Vergne</b><span>${areaCount}, one local team</span></span></div>
-  ${specialsConfirmed && specials.length ? `<a class="item item-offer" href="/specials/">${icon('tag')}<span><b>${esc(specials[0].price)} ${esc(specials[0].title.toLowerCase())}</b><span>See current specials →</span></span></a>` : `<div class="item">${icon('star')}<span><b>${site.googleRating && site.googleReviewCount ? `${site.googleRating} on Google (${site.googleReviewCount} reviews)` : '5-star reviews'}</b><span><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Read them on Google</a></span></span></div>`}
+  ${specialsConfirmed && offers.length ? `<a class="item item-offer" href="/specials/">${icon('tag')}<span>${offers[0].promo ? `<b${promoAttr(`${tuneUp.regular} ${tuneUp.title.toLowerCase()}`)}>${esc(offers[0].price)} ${esc(tuneUp.promo.short)}</b>` : `<b>${esc(offers[0].price)} ${esc(offers[0].title.toLowerCase())}</b>`}<span>See current specials →</span></span></a>` : `<div class="item">${icon('star')}<span><b>${site.googleRating && site.googleReviewCount ? `${site.googleRating} on Google (${site.googleReviewCount} reviews)` : '5-star reviews'}</b><span><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Read them on Google</a></span></span></div>`}
 </div></section>`;
 
 // Teléfono que nunca se parte en dos líneas: «(615) 669-» / «9287».
@@ -511,7 +533,9 @@ add('specials', layout({
   ld: [crumbsLd([['Home', ''], ['Specials', 'specials']])],
   body: `${hero({ img: 'svc-maintenance', crumbs: '<a href="/">Home</a> / Specials', h1: 'Current HVAC offers', lead: 'Mention the offer when you call or in the form.', call: false })}
   ${quoteBar()}
-  <section class="sec first"><div class="wrap"><div class="grid g2" data-stagger>${specials.map((o) => `<div class="offer"><h2 style="font-size:1.4rem">${esc(o.title)}</h2><p class="price">${esc(o.price)} ${o.was ? `<s>${esc(o.was)}</s>` : ''}</p><p>${esc(o.text)}</p>${book('Claim this offer', 'btn btn-sun', 'specials')}</div>`).join('')}</div></div></section>`,
+  <section class="sec first"><div class="wrap"><div class="grid g2" data-stagger>${offers.map((o) => (o.promo
+    ? `<div class="offer"><h2 style="font-size:1.4rem"${promoAttr(tuneUp.title)}>${esc(o.title)}</h2><p class="price"${promoAttr(o.regular)}>${esc(o.price)} <s>${esc(o.regular)}</s></p><p${promoAttr()}><strong>Regular price: ${esc(o.regular)}. Special price: ${esc(o.price)}. Save ${esc(o.save)}.</strong> Offer valid through ${esc(o.until)}.</p><p${promoAttr(tuneUp.text)}>${esc(o.text)}</p>${book('Claim this offer', 'btn btn-sun', 'specials').replace('<a ', `<a${promoAttr('Book a tune-up')} `)}</div>`
+    : `<div class="offer"><h2 style="font-size:1.4rem">${esc(o.title)}</h2><p class="price">${esc(o.price)} ${o.was ? `<s>${esc(o.was)}</s>` : ''}</p><p>${esc(o.text)}</p>${book(o.cta || 'Claim this offer', 'btn btn-sun', 'specials')}</div>`)).join('')}</div></div></section>`,
 }), { sitemap: specialsConfirmed, priority: '0.5' });
 
 // ---------- Privacidad ----------
@@ -586,7 +610,8 @@ writeFileSync(join(out, 'llms.txt'), ascii(`# ${site.name}
 - Phone: ${site.phone} (call, text or WhatsApp)
 - Address: ${site.street}, ${site.city}, ${site.region} ${site.zip}
 ${site.hoursConfirmed ? `- Hours: ${site.hours.map((h) => `${h.days}, ${h.time}`).join('; ')}\n` : ''}${langs ? `- Languages: ${langs} (se habla español)\n` : ''}- Book online or request service: ${site.url}/#book
-${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available, depending on the day's schedule\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}
+${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available, depending on the day's schedule\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}- Seasonal HVAC tune-up: ${tuneUp.regular} (regular price)
+
 ## Services
 - [All residential HVAC services](${abs('hvac-services')})
 ${services.map((s) => `- [${s.short}](${abs(s.slug)}): ${s.card}`).join('\n')}
@@ -601,6 +626,6 @@ ${cities.map((c) => `- [${c.name}, TN](${abs(c.slug)}): ${c.partOf ? `community 
 - [About NexClima](${abs('about-us')})
 - [Contact](${abs('contact-us')})
 - [All service areas](${abs('service-areas')})
-${specialsConfirmed && specials.length ? `- [Current specials](${abs('specials')}): ${specials.map((o) => `${o.title} (${o.price})`).join('; ')}\n` : ''}`));
+${specialsConfirmed && offers.length ? `- [Current specials](${abs('specials')}): ${offers.map((o) => (o.promo ? `${o.title}: ${o.price} (regular price ${o.regular}, save ${o.save}, valid through ${o.until})` : `${o.title} (${o.price})`)).join('; ')}\n` : ''}`));
 
 console.log(`OK: ${pages.length + 1} páginas en dist/${staging ? ' · PRUEBAS (noindex)' : ''} · CSS ${Math.round(css.length / 1024)} KB · JS ${Math.round(readFileSync(join(out, 'app.js')).length / 1024)} KB`);
