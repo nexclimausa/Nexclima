@@ -183,8 +183,8 @@ const business = {
   priceRange: '$$',
   address: { '@type': 'PostalAddress', streetAddress: site.street, addressLocality: site.city, addressRegion: site.region, postalCode: site.zip, addressCountry: 'US' },
   areaServed: cities.map(placeLd),
-  // Perfiles oficiales + ficha de Google (la misma URL que el enlace «Google reviews» de la web).
-  sameAs: [...Object.values(site.social), site.reviewsUrl],
+  // Perfiles externos verificados: lista curada en data.mjs (site.sameAs), sin duplicados.
+  sameAs: [...new Set(site.sameAs)],
   // Catálogo de servicios: cada Service tiene el mismo @id que en su página (URL#service). Sin precios: no hay fijos.
   hasOfferCatalog: {
     '@type': 'OfferCatalog',

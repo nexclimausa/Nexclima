@@ -26,6 +26,20 @@ export const site = {
     instagram: 'https://www.instagram.com/Nexclima.us',
   },
   reviewsUrl: 'https://maps.google.com/?cid=15340710423373047795', // ficha de Google de Nexclima Inc
+  // Perfiles externos del negocio para «sameAs» del HVACBusiness (schema). Lista curada, no un listado de directorios:
+  // solo perfiles aprobados por NexClima cuya identidad, teléfono, dirección y web coinciden con esta web.
+  // Revisado el 04-12-2026 (detalle en el PR «Consolidate verified NexClima business entity profiles»). No añadir:
+  // - Pendientes de corrección o verificación: Thumbtack (servicio «Handyman» y reseñas de 2021-2022, antes de 2023),
+  //   Manta (domingo abierto, tune-up a $99 y ubicación «Murfreesboro»), ShowMeLocal (verificación antibots, no se pudo
+  //   leer), Yelp y Bing Places (sin URL pública verificada), BuildZoom, CityOf, SICCODE, Dun & Bradstreet y Apple
+  //   Business Connect (direcciones antiguas o verificación pendiente). Se añaden cuando NexClima confirme la corrección.
+  // - Nunca: hvacinnashville.com (petición expresa de NexClima). Sin URLs con utm_ (sameAs = perfiles, no enlaces a la web).
+  sameAs: [
+    'https://www.facebook.com/nexclima.us', // REVISAR: sin sesión no se puede leer; un resultado antiguo de búsqueda mostraba otra dirección
+    'https://www.instagram.com/Nexclima.us/',
+    'https://maps.google.com/?cid=15340710423373047795', // Perfil de Empresa de Google (= reviewsUrl)
+    'https://nextdoor.com/pages/nexclima-la-vergne-tn/',
+  ],
   // Destino del formulario: el Worker de Cloudflare que filtra el spam (worker/lead.js) y envía los leads buenos
   // por correo (Resend) a nexclima.usa@gmail.com.
   formEndpoint: '/api/lead',
