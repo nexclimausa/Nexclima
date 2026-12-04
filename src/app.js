@@ -15,6 +15,15 @@ function track(name, params = {}) {
   if (typeof window.gtag === 'function') window.gtag('event', name, params);
 }
 
+// ---------- Ofertas con fecha de fin ----------
+// El build ya genera el precio normal cuando la oferta ha terminado. Esto solo cubre el tiempo hasta el siguiente
+// build: si la página es anterior al fin, cambia el texto al precio normal (data-regular) o quita el aviso.
+d.querySelectorAll('[data-promo-until]').forEach((el) => {
+  if (Date.now() < Date.parse(el.dataset.promoUntil)) return;
+  if (el.dataset.regular != null) el.textContent = el.dataset.regular;
+  else el.remove();
+});
+
 // ---------- Aparición al entrar en pantalla (una sola vez) ----------
 function reveal(el, delay = 0) {
   el.style.opacity = '1';
