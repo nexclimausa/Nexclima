@@ -30,7 +30,9 @@ const jsVer = createHash('sha1').update(readFileSync(join(out, 'app.js'))).diges
 // Google no las indexe. SITE_LIVE=0 como variable de build fuerza noindex también en main (por si hiciera falta).
 // Fuera de Cloudflare (build en local) se genera la versión de producción.
 const onCloudflare = process.env.WORKERS_CI === '1';
-const isProd = !onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && process.env.SITE_LIVE !== '0');
+// Netlify (espejo de pruebas) pone NETLIFY=true: siempre noindex, aunque falten variables en su panel. No afecta a Cloudflare.
+const onNetlify = process.env.NETLIFY === 'true';
+const isProd = !onNetlify && (!onCloudflare || (process.env.WORKERS_CI_BRANCH === 'main' && process.env.SITE_LIVE !== '0'));
 const staging = !isProd;
 
 const xmas = site.season === 'christmas';
@@ -62,8 +64,7 @@ const abs = (slug) => site.url + url(slug);
 const cityBy = Object.fromEntries(cities.map((c) => [c.slug, c]));
 const cityList = cities.map((c) => c.name);
 const cityText = 'Nashville, Antioch, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwood, Mt. Juliet and Lebanon';
-// Lista anterior (sin Antioch): para la meta description de /service-areas/, que no se cambia sin necesidad, y para la
-// barra superior, donde un nombre más la hace saltar de línea entre 1024 y 1180 px.
+// Lista sin Antioch para la barra superior: un nombre más la hace saltar de línea entre 1024 y 1180 px.
 const cityTextShort = 'Nashville, Smyrna, La Vergne, Murfreesboro, Franklin, Brentwood, Mt. Juliet and Lebanon';
 const areaCount = `${cities.length} ${cities.some((c) => c.partOf) ? 'communities' : 'cities'}`;
 
@@ -134,8 +135,8 @@ function heroTicks(ticks) {
 function ratingLine(cls = '') {
   const inner = site.googleRating && site.googleReviewCount
     ? `<span>${site.googleRating} from <a href="${site.reviewsUrl}" rel="noopener" target="_blank">${site.googleReviewCount} Google reviews</a></span>`
-    : `<span>Rated 5 stars by homeowners on <a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google</a></span>`;
-  return `<p class="stars ${cls}"><b aria-hidden="true">★★★★★</b> ${inner}</p>`;
+    : `<span><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Read our Google reviews</a></span>`;
+  return `<p class="stars ${cls}">${site.googleRating === '5.0' ? '<b aria-hidden="true">★★★★★</b> ' : ''}${inner}</p>`;
 }
 const afterSend = site.responseTime ? `We’ll call you back ${site.responseTime}.` : 'We call you back to confirm a time.';
 
@@ -193,7 +194,8 @@ const placeLd = (c) => (c.partOf
   : { '@type': 'City', name: `${c.name}, TN`, containedInPlace: TN });
 const serviceId = (slug) => `${abs(slug)}#service`;
 const business = {
-  '@type': 'HVACBusiness',
+  // Organization explícito (HVACBusiness ya es un tipo de Organization; algunas herramientas solo leen el tipo literal).
+  '@type': ['Organization', 'HVACBusiness'],
   '@id': `${site.url}/#business`,
   name: site.name,
   legalName: site.legalName,
@@ -431,7 +433,7 @@ ${ctaBand()}`;
 // ---------- Hub de zonas ----------
 add('service-areas', layout({
   slug: 'service-areas', heroImg: 'visit', title: 'HVAC Service Areas in Middle Tennessee | NexClima',
-  desc: `NexClima provides residential heating and AC service in ${cityTextShort}, TN. Find your city.`,
+  desc: `Residential heating and AC service in ${cityText}, TN. Find your city.`,
   ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas']])],
   body: `${hero({ img: 'visit', crumbs: '<a href="/">Home</a> / Service areas', h1: 'HVAC service areas in Middle Tennessee', lead: 'From our shop on Murfreesboro Road in La Vergne we serve eight cities and the Antioch community across Rutherford, Davidson, Williamson and Wilson counties.' })}
   ${quoteBar()}
@@ -528,7 +530,9 @@ add('contact-us', layout({
 // ---------- Ofertas ----------
 add('specials', layout({
   slug: 'specials', heroImg: 'svc-maintenance', title: 'HVAC Specials & Tune-Up Offers | NexClima',
-  desc: 'Current NexClima offers on HVAC tune-ups and service for Middle Tennessee homeowners.',
+  desc: promoOn
+    ? `NexClima HVAC specials in Middle Tennessee: ${tuneUp.promo.price} winter heating tune-up (regular ${tuneUp.regular}) through ${longDate(tuneUp.promo.ends)}, and a free second opinion on replacement quotes.`
+    : `NexClima HVAC specials in Middle Tennessee: ${tuneUp.regular} AC or heating tune-up and a free second opinion on your HVAC replacement quote. Call ${site.phone}.`,
   noindex: !specialsConfirmed,
   ld: [crumbsLd([['Home', ''], ['Specials', 'specials']])],
   body: `${hero({ img: 'svc-maintenance', crumbs: '<a href="/">Home</a> / Specials', h1: 'Current HVAC offers', lead: 'Mention the offer when you call or in the form.', call: false })}
@@ -540,7 +544,7 @@ add('specials', layout({
 
 // ---------- Privacidad ----------
 add('privacy-policy', layout({
-  slug: 'privacy-policy', title: 'Privacy Policy | NexClima', desc: 'How NexClima collects and uses the information you send us.',
+  slug: 'privacy-policy', title: 'Privacy Policy | NexClima', desc: `How NexClima collects and uses the information you send by phone, text, WhatsApp, email or our online form${site.ga4 ? ', how cookies are used' : ''} and how to update or delete it.`,
   body: `<section class="sec"><div class="wrap prose"><h1>Privacy policy</h1>
   <p>When you contact NexClima by phone, text, WhatsApp, email or our online form, we collect the details you give us (such as your name, phone number, city and the problem with your system) only to respond to your request and schedule service.</p>
   <p>We do not sell or rent your information. We share it only with the people at NexClima who need it to help you, and with service providers that host this website and deliver form messages.</p>
@@ -584,13 +588,13 @@ const lastmod = (p) => {
   const hash = fingerprint(p.html);
   const prev = lmOld[p.slug || '/'];
   if (prev && prev.hash === hash) { lmNew[p.slug || '/'] = prev; return prev.date; }
-  if (!onCloudflare) { lmNew[p.slug || '/'] = { hash, date: todayUtc }; return todayUtc; }
+  if (!onCloudflare && !onNetlify) { lmNew[p.slug || '/'] = { hash, date: todayUtc }; return todayUtc; }
   missingLastmod.push(abs(p.slug));
   return '';
 };
 const sitemapPages = pages.filter((p) => p.sitemap);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.map((p) => { const d = lastmod(p); return `<url><loc>${abs(p.slug)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}<priority>${p.priority}</priority></url>`; }).join('\n')}\n</urlset>\n`);
-if (!onCloudflare && JSON.stringify(lmNew) !== JSON.stringify(lmOld)) writeFileSync(lmFile, JSON.stringify(lmNew, null, 2) + '\n');
+if (!onCloudflare && !onNetlify && JSON.stringify(lmNew) !== JSON.stringify(lmOld)) writeFileSync(lmFile, JSON.stringify(lmNew, null, 2) + '\n');
 if (missingLastmod.length) console.warn(`AVISO: src/lastmod.json no está al día; sin lastmod en ${missingLastmod.length} URL(s). Ejecuta npm run build en local y sube src/lastmod.json.`);
 writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'

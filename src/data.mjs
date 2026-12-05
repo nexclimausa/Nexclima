@@ -52,8 +52,12 @@ export const site = {
   // Decoración de temporada (temporal). 'christmas' = adornos de Navidad; null = web normal. Quítalo en enero.
   season: 'christmas',
   // --- Pruebas de confianza: solo se muestran si tienen valor (nunca inventar) ---
-  googleRating: '5.0',      // Perfil de Empresa de Google, comprobado el 27-11-2026 (actualízalo de vez en cuando)
-  googleReviewCount: 14,    // idem
+  // Valoración de Google: comprobada a mano el 05-12-2026 (5.0, 15 reseñas). El número de reseñas ya no se muestra
+  // (cambia a menudo y una cifra fija se queda vieja); la web dice «Read our Google reviews». Las estrellas solo salen
+  // mientras la valoración sea 5.0: si baja, cambia googleRating. No se usa la API de Google Places: sus condiciones
+  // prohíben guardar o cachear esos datos (habría que llamarla en cada visita, con coste y atribución de Google).
+  googleRating: '5.0',
+  googleReviewCount: null,
   diagnosticPrice: '$99',   // confirmado por NexClima (27-11-2026): cualquier visita de diagnóstico
   diagnosticWaived: true,   // si contratan la reparación, solo pagan la reparación
   license: null,            // CONFIRMAR, p. ej. 'TN License #12345'
@@ -116,7 +120,7 @@ export const services = [
     icon: 'snow',
     title: 'AC Repair & Air Conditioning Service in Middle TN',
     h1: 'AC repair for Middle Tennessee homes',
-    meta: 'AC not cooling? NexClima repairs central air conditioners and heat pumps in Nashville, La Vergne, Smyrna, Murfreesboro, Franklin and nearby. Call (615) 669-9287.',
+    meta: 'AC not cooling? NexClima repairs central air conditioners and heat pumps in Nashville, La Vergne, Smyrna, Murfreesboro, Franklin & nearby. Call (615) 669-9287.',
     lead: 'When the house won’t cool down in a Tennessee July, you need a technician who finds the real cause and tells you plainly what it costs to fix. We repair central AC systems and heat pumps of every major brand.',
     card: 'Diagnosis and repair for central AC and heat pumps that won’t cool, freeze up, leak or short-cycle.',
     signs: [
@@ -149,7 +153,7 @@ export const services = [
     icon: 'flame',
     title: 'Furnace & Heat Pump Repair in Middle Tennessee',
     h1: 'Furnace and heat pump repair in Middle Tennessee',
-    meta: 'No heat? NexClima repairs heat pumps, gas furnaces and electric furnaces in La Vergne, Nashville, Smyrna, Murfreesboro, Franklin and nearby. Call (615) 669-9287.',
+    meta: 'No heat? NexClima repairs heat pumps, gas furnaces and electric furnaces in La Vergne, Nashville, Smyrna, Murfreesboro, Franklin & nearby. Call (615) 669-9287.',
     lead: 'A cold snap in Middle Tennessee is when heat pumps and furnaces show their weak points. We diagnose the problem, explain it in plain words and get the heat back on.',
     card: 'Heat pump, gas furnace and electric furnace repair when the house won’t warm up.',
     signs: [
@@ -182,7 +186,7 @@ export const services = [
     icon: 'wrench',
     title: 'HVAC Tune-Ups & Maintenance in Middle Tennessee',
     h1: 'HVAC tune-ups and maintenance for your home',
-    meta: 'Seasonal AC and heating tune-ups in La Vergne, Nashville, Smyrna, Murfreesboro, Franklin and nearby. Clean coils, tested parts, lower bills. Call (615) 669-9287.',
+    meta: 'Seasonal AC and heating tune-ups in La Vergne, Nashville, Smyrna, Murfreesboro, Franklin & nearby. Clean coils, tested parts, lower bills. Call (615) 669-9287.',
     lead: 'Most breakdowns we see in July and January start as small problems that a tune-up would have caught. Twice a year, spring for cooling and fall for heating, we clean, test and adjust your system.',
     card: 'Spring AC and fall heating tune-ups that catch weak parts before they fail.',
     signs: [
@@ -215,7 +219,7 @@ export const services = [
     icon: 'house',
     title: 'HVAC Replacement & AC Installation in Middle TN',
     h1: 'HVAC replacement sized for your home',
-    meta: 'Replacing your AC, heat pump or furnace? NexClima sizes, quotes and installs new HVAC systems in Nashville, La Vergne, Smyrna, Murfreesboro, Franklin and nearby.',
+    meta: 'Replacing your AC, heat pump or furnace? NexClima sizes, quotes and installs new HVAC systems in Nashville, La Vergne, Smyrna, Murfreesboro, Franklin & nearby.',
     lead: 'A new system is a big purchase. We measure your home, look at the ductwork you already have and show you a few options, from a straightforward replacement to a high-efficiency heat pump, so you choose with the numbers in front of you.',
     card: 'New heat pumps, air conditioners and furnaces, sized to your home and installed cleanly.',
     signs: [
