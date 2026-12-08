@@ -445,7 +445,7 @@ export const careers = {
   // Cloudflare Turnstile (antibots) del formulario de empleo. La «site key» es pública: puede ir aquí o en la variable de
   // build TURNSTILE_SITE_KEY (Workers Builds). La clave SECRETA nunca va en el repositorio: es el secreto del Worker
   // TURNSTILE_SECRET_KEY. Sin site key, el formulario sale desactivado con un aviso (no se envía nada sin protección).
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAG1dMqipOxXn9Qxs', // widget «NexClima Careers» (hostname nexclima.us, Managed), 09-12-2026
   // Plazo de conservación aprobado por NexClima (09-12-2026): 12 meses. Lo cumple NexClima a mano en el correo
   // (ver LEEME.md: búsqueda mensual de «[NexClima Careers]» con más de 12 meses y borrado). Sale en la política de privacidad.
   retention: 'We keep applications for up to 12 months after we receive them, unless a longer period is required by law, and then delete them from our email.',

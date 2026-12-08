@@ -39,6 +39,7 @@ d.querySelectorAll('form.cform').forEach((form) => {
   let tsToken = '';
   let tsId = null;
   let tsLoading = false;
+  let tsFailed = false; // el widget no pudo cargar o dio error (clave inválida, bloqueado, sin red…)
   const tsRender = () => {
     if (!window.turnstile || tsId !== null || !tsBox) return;
     tsId = window.turnstile.render(tsBox, {
@@ -47,7 +48,7 @@ d.querySelectorAll('form.cform').forEach((form) => {
       size: tsBox.clientWidth < 300 ? 'compact' : 'flexible',
       callback: (t) => { tsToken = t; },
       'expired-callback': () => { tsToken = ''; },
-      'error-callback': () => { tsToken = ''; },
+      'error-callback': () => { tsToken = ''; tsFailed = true; },
     });
   };
   const tsLoad = () => {
@@ -57,6 +58,7 @@ d.querySelectorAll('form.cform').forEach((form) => {
     const sc = d.createElement('script');
     sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nxTurnstileReady';
     sc.async = true; sc.defer = true;
+    sc.onerror = () => { tsFailed = true; };
     d.head.appendChild(sc);
   };
   const tsReset = () => { tsToken = ''; if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); };
@@ -94,7 +96,9 @@ d.querySelectorAll('form.cform').forEach((form) => {
     if (!tsToken) {
       tsLoad();
       msg.className = 'form-msg err';
-      msg.textContent = window.turnstile ? 'Please complete the security check above the button.' : 'The security check is still loading. Please wait a moment and try again.';
+      // Sin token no se envía nada. Si el widget ha fallado, se ofrece otra vía (email o teléfono) en lugar de bloquear.
+      if (tsFailed) msg.innerHTML = `The security check couldn’t load, so we can’t send this form right now. Please email <a href="mailto:${form.dataset.email}">${form.dataset.email}</a> or call <a href="${form.dataset.tel}">${form.dataset.phone}</a>.`;
+      else msg.textContent = window.turnstile ? 'Please complete the security check above the button.' : 'The security check is still loading. Please wait a moment and try again.';
       return;
     }
 
