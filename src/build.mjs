@@ -545,13 +545,15 @@ add('specials', layout({
 }), { sitemap: specialsConfirmed, priority: '0.5' });
 
 // ---------- Empleo ----------
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || careers.turnstileSiteKey || '';
+if (isProd && onCloudflare && !turnstileSiteKey) console.warn('AVISO: falta TURNSTILE_SITE_KEY; el formulario de /careers/ sale desactivado.');
 // Candidaturas para oportunidades futuras (no hay vacantes publicadas: sin JobPosting). El formulario envía a
 // /api/careers (worker/careers.js), que valida en el servidor y reenvía por correo; nada se guarda en la web.
 {
   const opt = (list, ph) => `<option value="">${ph}</option>${list.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}`;
   const fld = (id, label, input, req = true, hint = '') => `<div class="field" id="f-${id}"><label for="c-${id}">${label}${req ? ' <span aria-hidden="true">*</span>' : ' <span class="opt">(optional)</span>'}</label>${input}${hint ? `<span class="hint" id="h-${id}">${hint}</span>` : ''}<span class="err" id="e-${id}"></span></div>`;
   const values = [['Professional workmanship', 'Doing the job right, testing our work and leaving every home clean.'], ['Customer service', 'Explaining problems in plain words and treating every homeowner with respect.'], ['Safety', 'Working safely around electricity, refrigerant, gas appliances, attics and crawl spaces.'], ['Continuous learning', 'Staying current with heat pumps, furnaces, controls and new equipment.'], ['Integrity', 'Honest recommendations, even when a repair costs less than a replacement.'], ['Teamwork', 'Technicians, installers and the office working together so customers get a smooth visit.']];
-  const form = `<form class="cform" name="careers" method="POST" action="/api/careers" enctype="multipart/form-data" novalidate data-max-mb="${careers.resumeMaxMB}" data-tel="${site.phoneHref}" data-phone="${site.phone}" data-email="${site.email}">
+  const form = `<form class="cform" name="careers" method="POST" action="/api/careers" enctype="multipart/form-data" novalidate data-max-mb="${careers.resumeMaxMB}" data-turnstile="${esc(turnstileSiteKey)}" data-tel="${site.phoneHref}" data-phone="${site.phone}" data-email="${site.email}">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <div class="cgrid">
       ${fld('first', 'First name', '<input id="c-first" name="firstName" autocomplete="given-name" maxlength="60" required>')}
@@ -570,7 +572,8 @@ add('specials', layout({
       <div class="wide field" id="f-consent"><label class="check"><input id="c-consent" type="checkbox" name="consent" value="yes" required> <span>I agree that NexClima may use the information I submit to review my application and contact me about current or future job opportunities, as described in the <a href="/privacy-policy/#applicants">privacy policy</a>. <span aria-hidden="true">*</span></span></label><span class="err" id="e-consent"></span></div>
     </div>
     <p class="req-note">* Required. Submitting your information does not guarantee an interview or a job offer.</p>
-    <button type="submit" class="btn btn-sun">Submit my information</button>
+    ${turnstileSiteKey ? '<div class="ts-box" id="c-turnstile" aria-label="Security check"></div>' : `<p class="form-msg err" style="display:block">Online applications are temporarily unavailable. Please email ${site.email} or call ${site.phone}.</p>`}
+    <button type="submit" class="btn btn-sun"${turnstileSiteKey ? '' : ' disabled'}>Submit my information</button>
     <div class="form-msg" role="alert"></div>
     <noscript><p class="form-msg err" style="display:block">This form needs JavaScript. You can also call us at ${site.phone} or email ${site.email}.</p></noscript>
   </form>
@@ -607,6 +610,7 @@ add('privacy-policy', layout({
   <h2 id="applicants">Job applicants</h2>
   <p>If you submit your information on our <a href="/careers/">careers page</a>, we collect what you enter in the form: your name, email address, phone number, city and state, the position you’re interested in, your HVAC experience, employment preference, availability, EPA Section 608 certification and other certifications, any additional information you choose to share and, if you attach it, your resume (PDF). We don’t ask for Social Security numbers, dates of birth, banking information or identification documents; please don’t include them.</p>
   <p>We use this information only to review your application and to contact you about current or future job opportunities at NexClima. Submitting it does not guarantee an interview or a job offer.</p>
+  <p>To block automated spam, the careers form uses Cloudflare Turnstile, which checks technical information about your browser and connection (such as your IP address) when you submit it. Cloudflare processes this information under its own privacy policy.</p>
   <p>Your application is sent from our website, through our email delivery provider, to NexClima’s business email, where only the people at NexClima responsible for hiring can see it. It is not published, it is not stored on this website, and it is not sent to Google Analytics or used for advertising.</p>
   <p>${careers.retention ? `${esc(careers.retention)} If you ask us to delete your application sooner, we will.` : 'We keep applications only while they are useful for considering you for opportunities at NexClima, and we delete your application sooner if you ask us to.'} To see, update or delete your application, contact us using the details below.</p>
   <p>To ask us to update or delete your information, call <a href="${site.phoneHref}">${site.phone}</a> or email <a href="mailto:${site.email}">${site.email}</a>.</p>

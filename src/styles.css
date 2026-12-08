@@ -302,6 +302,7 @@
   .field .hint { color: var(--muted); font-size: .82rem }
   .field .opt { font-weight: 500; color: var(--muted) }
   .req-note { color: var(--muted); font-size: .85rem; margin: 6px 0 16px }
+  .ts-box { margin: 0 0 16px; min-height: 65px; max-width: 100% }
   .cbox.done .cform { display: none }
   .cbox.done .thanks { display: flex }
   @media (max-width: 620px) { .cgrid { grid-template-columns: 1fr } .cbox { padding: 22px 18px } }

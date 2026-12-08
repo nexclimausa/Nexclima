@@ -2,6 +2,12 @@
 // correo con Resend (la misma vía que los leads) a CAREERS_TO o, si no existe, a LEAD_TO, con el currículum en PDF
 // adjunto si lo hay. No se guarda nada en la web ni en otro almacenamiento, y los registros (logs) no incluyen datos
 // del candidato: solo el motivo de un rechazo o el código de error del envío.
+//
+// Protecciones, por orden (ninguna llega a Resend si falla):
+// 1. Límite por IP (binding CAREERS_LIMITER de wrangler.jsonc, 5 envíos por minuto): 429 antes de leer el cuerpo.
+// 2. Anti-spam silencioso (trampa, menos de 3 s, sin JS, enlaces) y validación de campos y del PDF.
+// 3. Cloudflare Turnstile: el token del navegador se valida en siteverify con el secreto TURNSTILE_SECRET_KEY.
+//    Sin secreto configurado, no se acepta ninguna candidatura (falla cerrado).
 
 import { validName, validUsPhone, normalizePhone, validEmail, plainText } from '../src/lead-rules.mjs';
 import { careers } from '../src/data.mjs';
@@ -15,7 +21,37 @@ const json = (obj, status = 200) => Response.json(obj, { status, headers: { 'Cac
 // Página mínima si alguien envía el formulario sin JavaScript (el formulario necesita JS para adjuntar el PDF).
 const noJs = () => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Careers | NexClima</title></head><body style="font-family:system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 20px;line-height:1.5"><h1>We couldn’t send your information</h1><p>The careers form needs JavaScript turned on. Please turn it on and <a href="/careers/#apply">try again</a>, or contact us by phone or email.</p></body></html>`, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 
+const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+// Claves de prueba oficiales de Cloudflare: siteverify devuelve hostname «example.com» y sin action, así que con ellas
+// no se comprueban hostname ni action (solo sirven en vistas previas y pruebas, nunca con tokens reales).
+const isTestSecret = (k) => /^[123]x0{31}AA$/.test(k);
+
+async function verifyTurnstile(token, ip, env, host) {
+  const secret = env.TURNSTILE_SECRET_KEY;
+  if (!secret) return { ok: false, why: 'sin-secreto' };
+  if (typeof token !== 'string' || !token || token.length > 2048) return { ok: false, why: 'sin-token' };
+  const form = new URLSearchParams({ secret, response: token });
+  if (ip) form.set('remoteip', ip);
+  let out;
+  try {
+    const r = await fetch(SITEVERIFY, { method: 'POST', body: form });
+    out = await r.json();
+  } catch { return { ok: false, why: 'siteverify-error' }; }
+  if (!out || out.success !== true) return { ok: false, why: `turnstile:${(out && out['error-codes'] || []).join('|') || 'fallo'}` };
+  if (!isTestSecret(secret)) {
+    if (out.hostname !== host) return { ok: false, why: 'turnstile:hostname' };
+    if (out.action !== 'careers') return { ok: false, why: 'turnstile:action' };
+  }
+  return { ok: true };
+}
+
 export async function handleCareers(request, env) {
+  // 1. Límite por IP. Si el binding no existe (p. ej. en local), se sigue: Turnstile sigue siendo obligatorio.
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  if (env.CAREERS_LIMITER && ip) {
+    const { success } = await env.CAREERS_LIMITER.limit({ key: `careers:${ip}` });
+    if (!success) { console.log('candidatura limitada: demasiados envíos'); return json({ ok: false, reason: 'rate' }, 429); }
+  }
   const type = request.headers.get('content-type') || '';
   if (!type.includes('application/json')) return noJs();
   const len = Number(request.headers.get('content-length') || 0);
@@ -71,6 +107,14 @@ export async function handleCareers(request, env) {
     }
   }
   if (bad.length) { console.log('candidatura incompleta:', bad.join(',')); return json({ ok: false, fields: bad }, 400); }
+
+  // 3. Turnstile, justo antes de enviar: un token se gasta al validarlo, así que va después de la validación de campos.
+  const ts = await verifyTurnstile(f.turnstile, ip, env, new URL(request.url).hostname);
+  if (!ts.ok) {
+    if (ts.why === 'sin-secreto') { console.error('Falta el secreto TURNSTILE_SECRET_KEY: no se aceptan candidaturas'); return json({ ok: false, reason: 'unavailable' }, 503); }
+    console.log('candidatura rechazada:', ts.why);
+    return json({ ok: false, reason: 'verification' }, 403);
+  }
 
   const to = env.CAREERS_TO || env.LEAD_TO;
   if (!env.RESEND_API_KEY || !to) {

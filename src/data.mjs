@@ -442,6 +442,10 @@ export const careers = {
   // 1 MB: en el plan gratuito de Workers (10 ms de CPU por petición) un PDF de 1 MB usa ~5 ms; 3 MB llegaba a ~13 ms.
   // Con Workers Paid se puede subir a 3.
   resumeMaxMB: 1,
+  // Cloudflare Turnstile (antibots) del formulario de empleo. La «site key» es pública: puede ir aquí o en la variable de
+  // build TURNSTILE_SITE_KEY (Workers Builds). La clave SECRETA nunca va en el repositorio: es el secreto del Worker
+  // TURNSTILE_SECRET_KEY. Sin site key, el formulario sale desactivado con un aviso (no se envía nada sin protección).
+  turnstileSiteKey: '',
   // Plazo de conservación aprobado por NexClima (09-12-2026): 12 meses. Lo cumple NexClima a mano en el correo
   // (ver LEEME.md: búsqueda mensual de «[NexClima Careers]» con más de 12 meses y borrado). Sale en la política de privacidad.
   retention: 'We keep applications for up to 12 months after we receive them, unless a longer period is required by law, and then delete them from our email.',

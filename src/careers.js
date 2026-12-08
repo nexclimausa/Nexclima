@@ -33,6 +33,38 @@ d.querySelectorAll('form.cform').forEach((form) => {
   };
   form.addEventListener('input', (e) => { const w = e.target.closest('.field'); if (w) w.classList.remove('bad'); });
   form.addEventListener('change', (e) => { const w = e.target.closest('.field'); if (w) w.classList.remove('bad'); });
+  // ---- Cloudflare Turnstile (antibots). El script se carga tras la página o al empezar a rellenar el formulario.
+  const siteKey = form.dataset.turnstile || '';
+  const tsBox = d.getElementById('c-turnstile');
+  let tsToken = '';
+  let tsId = null;
+  let tsLoading = false;
+  const tsRender = () => {
+    if (!window.turnstile || tsId !== null || !tsBox) return;
+    tsId = window.turnstile.render(tsBox, {
+      sitekey: siteKey,
+      action: 'careers',
+      size: tsBox.clientWidth < 300 ? 'compact' : 'flexible',
+      callback: (t) => { tsToken = t; },
+      'expired-callback': () => { tsToken = ''; },
+      'error-callback': () => { tsToken = ''; },
+    });
+  };
+  const tsLoad = () => {
+    if (!siteKey || tsLoading) return;
+    tsLoading = true;
+    window.nxTurnstileReady = tsRender;
+    const sc = d.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nxTurnstileReady';
+    sc.async = true; sc.defer = true;
+    d.head.appendChild(sc);
+  };
+  const tsReset = () => { tsToken = ''; if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); };
+  if (siteKey) {
+    form.addEventListener('focusin', tsLoad, { once: true });
+    if (d.readyState === 'complete') setTimeout(tsLoad, 1500); else addEventListener('load', () => setTimeout(tsLoad, 1500), { once: true });
+  }
+
   const readPdf = (file) => new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(String(r.result).split(',')[1] || '');
@@ -58,6 +90,13 @@ d.querySelectorAll('form.cform').forEach((form) => {
     Object.entries(errs).forEach(([k, v]) => mark(k, v));
     const first = Object.keys(errs).find((k) => errs[k]);
     if (first) { const i = d.getElementById(`c-${fieldOf[first]}`); if (i) i.focus(); return; }
+    if (!siteKey) return; // sin protección configurada no se envía nada (el botón ya sale desactivado)
+    if (!tsToken) {
+      tsLoad();
+      msg.className = 'form-msg err';
+      msg.textContent = window.turnstile ? 'Please complete the security check above the button.' : 'The security check is still loading. Please wait a moment and try again.';
+      return;
+    }
 
     const sbtn = form.querySelector('[type=submit]');
     const label = sbtn.textContent;
@@ -74,7 +113,7 @@ d.querySelectorAll('form.cform').forEach((form) => {
         'bot-field': val('bot-field'), e: String(Math.round(performance.now())),
         firstName: val('firstName'), lastName: val('lastName'), email: val('email'), phone: val('phone'), cityState: val('cityState'),
         position: val('position'), experience: val('experience'), employment: form.querySelector('[name=employment]:checked').value,
-        availability: val('availability'), epa: val('epa'), certifications: val('certifications'), info: val('info'), consent: el.consent.checked, resume,
+        availability: val('availability'), epa: val('epa'), certifications: val('certifications'), info: val('info'), consent: el.consent.checked, resume, turnstile: tsToken,
       };
       const r = await fetch('/api/careers', { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const out = await r.json().catch(() => ({}));
@@ -83,12 +122,20 @@ d.querySelectorAll('form.cform').forEach((form) => {
         const i = d.getElementById(`c-${fieldOf[out.fields[0]]}`); if (i) i.focus();
         return;
       }
+      if (r.status === 429 || r.status === 403) {
+        // Límite de envíos o verificación fallida: nada se ha enviado. El token ya no vale: se pide uno nuevo.
+        tsReset();
+        msg.className = 'form-msg err';
+        msg.textContent = r.status === 429 ? 'Too many attempts. Please wait a minute and try again.' : 'We couldn’t verify the security check. Please complete it again and resubmit.';
+        return;
+      }
       if (!r.ok || !out.ok) throw new Error(String(r.status));
       // Solo si el servidor confirma que el correo se ha aceptado (el spam descartado no trae «accepted»).
       if (out.accepted === true) track('careers_application');
       box.classList.add('done');
       const h = box.querySelector('.thanks h3'); h.setAttribute('tabindex', '-1'); h.focus();
     } catch {
+      tsReset();
       msg.className = 'form-msg err';
       msg.innerHTML = `We couldn’t send your information. Please try again, or email <a href="mailto:${form.dataset.email}">${form.dataset.email}</a> or call <a href="${form.dataset.tel}">${form.dataset.phone}</a>.`;
     } finally { sbtn.disabled = false; sbtn.textContent = label; }
