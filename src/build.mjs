@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as esbuild from 'esbuild';
 import { santaHat, wreath, sleigh, xmasCss } from './xmas.mjs';
-import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed, tuneUp } from './data.mjs';
+import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed, tuneUp, careers } from './data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
@@ -22,6 +22,8 @@ const css = readFileSync(join(root, '.tmp/site.css'), 'utf8').replace(/\/\*![\s\
 
 // JS con Motion, empaquetado y minificado
 await esbuild.build({ entryPoints: [join(root, 'src/app.js')], bundle: true, minify: true, format: 'iife', target: 'es2019', outfile: join(out, 'app.js'), legalComments: 'none' });
+await esbuild.build({ entryPoints: [join(root, 'src/careers.js')], bundle: true, minify: true, format: 'iife', target: 'es2019', outfile: join(out, 'careers.js'), legalComments: 'none' });
+const careersVer = createHash('sha1').update(readFileSync(join(out, 'careers.js'))).digest('hex').slice(0, 10);
 // Versión del JS en la URL (/app.js?v=…): cada cambio obliga al navegador a descargar el nuevo, sin esperar a que caduque la caché.
 const jsVer = createHash('sha1').update(readFileSync(join(out, 'app.js'))).digest('hex').slice(0, 10);
 
@@ -143,7 +145,7 @@ const afterSend = site.responseTime ? `We’ll call you back ${site.responseTime
 // ---------- Hero (foto + texto) y barra de formulario ----------
 const rise = (ms) => `motion-safe:animate-rise [animation-delay:${ms}ms]`;
 function hero({ img = 'hero', eyebrow = '', crumbs = '', h1, lead, ticks = [], call = true }) {
-  const t = heroTicks(ticks);
+  const t = ticks === null ? [] : heroTicks(ticks); // null = sin puntos (p. ej. /careers/, que no es una página de clientes)
   return `<section class="hero on-dark">
   <img class="hero-img motion-safe:animate-settle" src="${largest(img)}" srcset="${srcset(img)}" sizes="100vw" width="${IMG[img].ratio[0]}" height="${IMG[img].ratio[1]}" alt="${esc(IMG[img].alt)}" fetchpriority="high" decoding="async" style="object-position:${IMG[img].pos}">
   <div class="wrap hero-in"><div class="hero-copy">
@@ -230,7 +232,7 @@ const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({
 // ---------- Plantilla ----------
 // Menú superior: los 4 servicios y las zonas, sin desplegable. About y Contact van en el pie; Specials, en la franja de
 // la portada bajo el formulario. El teléfono y «Book service» ya están en la cabecera.
-const navItems = [['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug], ['Service Areas', 'service-areas']];
+const navItems = [['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug], ['Service Areas', 'service-areas'], ['Careers', 'careers']];
 const navLink = (n, s, slug) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`;
 const animBoot = `<script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('anim');setTimeout(function(){if(!window.__m)d.classList.remove('anim')},2500)}})(document.documentElement)</script>`;
 function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '', mainEntity = '' }) {
@@ -285,7 +287,7 @@ ${body}
     </div>
     <div><p class="foot-h">Services</p><ul>${services.map((s) => `<li><a href="${url(s.slug)}">${s.nav}</a></li>`).join('')}<li><a href="/hvac-services/">All HVAC services</a></li></ul></div>
     <div><p class="foot-h">Service areas</p><ul>${cities.map((c) => `<li><a href="${url(c.slug)}">HVAC in ${c.name}</a></li>`).join('')}</ul></div>
-    <div><p class="foot-h">Company</p><ul><li><a href="/about-us/">About us</a></li><li><a href="/contact-us/">Contact</a></li>${specialsConfirmed ? '<li><a href="/specials/">Specials</a></li>' : ''}<li><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google reviews</a></li><li><a href="${site.social.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.social.instagram}" rel="noopener">Instagram</a></li><li><a href="/privacy-policy/">Privacy policy</a></li>${site.ga4 ? '<li><a href="#cookies" data-cookie-settings>Cookie settings</a></li>' : ''}</ul></div>
+    <div><p class="foot-h">Company</p><ul><li><a href="/about-us/">About us</a></li><li><a href="/contact-us/">Contact</a></li><li><a href="/careers/">Careers</a></li>${specialsConfirmed ? '<li><a href="/specials/">Specials</a></li>' : ''}<li><a href="${site.reviewsUrl}" rel="noopener" target="_blank">Google reviews</a></li><li><a href="${site.social.facebook}" rel="noopener">Facebook</a></li><li><a href="${site.social.instagram}" rel="noopener">Instagram</a></li><li><a href="/privacy-policy/">Privacy policy</a></li>${site.ga4 ? '<li><a href="#cookies" data-cookie-settings>Cookie settings</a></li>' : ''}</ul></div>
   </div>
   <div class="legal"><span>© ${new Date().getFullYear()} ${esc(site.legalName)}. All rights reserved.</span><span>Residential HVAC only · Based in ${esc(site.city)}, Tennessee · Proudly serving ${cities.length} Middle Tennessee communities</span></div>
 </div></footer>
@@ -370,7 +372,7 @@ ${assurance()}
   ${reviewGrid()}
 </div></section>
 <section class="sec soft"><div class="wrap">
-  ${head('Areas we serve', 'Our shop is on Murfreesboro Road in La Vergne, so we reach most of Middle Tennessee within a short drive. Pick your city for local details.')}
+  ${head('Areas we serve', 'Our HVAC team is based in La Vergne, so we reach most of Middle Tennessee within a short drive. Pick your city for local details.')}
   ${areasGrid()}
 </div></section>
 <section class="sec"><div class="wrap split">
@@ -435,7 +437,7 @@ add('service-areas', layout({
   slug: 'service-areas', heroImg: 'visit', title: 'HVAC Service Areas in Middle Tennessee | NexClima',
   desc: `Residential heating and AC service in ${cityText}, TN. Find your city.`,
   ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas']])],
-  body: `${hero({ img: 'visit', crumbs: '<a href="/">Home</a> / Service areas', h1: 'HVAC service areas in Middle Tennessee', lead: 'From our shop on Murfreesboro Road in La Vergne we serve eight cities and the Antioch community across Rutherford, Davidson, Williamson and Wilson counties.' })}
+  body: `${hero({ img: 'visit', crumbs: '<a href="/">Home</a> / Service areas', h1: 'HVAC service areas in Middle Tennessee', lead: 'Our La Vergne-based HVAC team serves eight cities and the Antioch community across Rutherford, Davidson, Williamson and Wilson counties.' })}
   ${quoteBar()}
   <section class="sec first"><div class="wrap">${head('Choose your city')}
   <div class="grid g2" data-stagger>${cities.map((c) => `<a class="card" href="${url(c.slug)}"><h3>${c.name}, TN</h3><p>${esc(c.drive)}. ZIP ${c.zips.join(', ')}.</p><span class="more">HVAC in ${c.name} <i>→</i></span></a>`).join('')}</div></div></section>
@@ -521,7 +523,7 @@ add('contact-us', layout({
   desc: `Call ${site.phone}, text, WhatsApp or book online. NexClima, ${site.street}, ${site.city}, TN ${site.zip}.`,
   ld: [crumbsLd([['Home', ''], ['Contact', 'contact-us']])],
   body: `${hero({ crumbs: '<a href="/">Home</a> / Contact', h1: 'Contact NexClima', lead: 'The fastest way to get help is to call. You can also text, send a WhatsApp message or use the form.', call: false,
-    ticks: [`<a style="color:#fff" href="${site.phoneHref}" data-loc="contact">${site.phone}</a> · call or <a style="color:#fff" href="${site.sms}" data-loc="contact">text</a>`, `<a style="color:#fff" href="${site.whatsapp}" rel="noopener" data-loc="contact">Message us on WhatsApp</a>`, `${esc(site.street)}, ${esc(site.city)}, ${site.region} ${site.zip} · <a style="color:#fff" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`NexClima ${site.street} ${site.city} TN ${site.zip}`)}" rel="noopener" target="_blank">Get directions</a>`, ...(site.hoursConfirmed ? [site.hours.map((h) => `${h.days}: ${h.time}`).join(' · ')] : [])] })}
+    ticks: [`<a style="color:#fff" href="${site.phoneHref}" data-loc="contact">${site.phone}</a> · call or <a style="color:#fff" href="${site.sms}" data-loc="contact">text</a>`, `<a style="color:#fff" href="${site.whatsapp}" rel="noopener" data-loc="contact">Message us on WhatsApp</a>`, `${esc(site.street)}, ${esc(site.city)}, ${site.region} ${site.zip}`, ...(site.hoursConfirmed ? [site.hours.map((h) => `${h.days}: ${h.time}`).join(' · ')] : [])] })}
   ${quoteBar()}
   <section class="sec soft first"><div class="wrap">${head('Areas we serve')}${areasGrid()}</div></section>
   ${site.languages ? esBox({ h: 'Atención en español', p: '¿Prefiere hablar en español? Llámenos o escríbanos por mensaje de texto o WhatsApp al mismo número. Le ayudamos a programar la visita y le explicamos el problema y el precio en español.' }, 'contact-es', false) : ''}`,
@@ -542,6 +544,62 @@ add('specials', layout({
     : `<div class="offer"><h2 style="font-size:1.4rem">${esc(o.title)}</h2><p class="price">${esc(o.price)} ${o.was ? `<s>${esc(o.was)}</s>` : ''}</p><p>${esc(o.text)}</p>${book(o.cta || 'Claim this offer', 'btn btn-sun', 'specials')}</div>`)).join('')}</div></div></section>`,
 }), { sitemap: specialsConfirmed, priority: '0.5' });
 
+// ---------- Empleo ----------
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY || careers.turnstileSiteKey || '';
+if (isProd && onCloudflare && !turnstileSiteKey) console.warn('AVISO: falta TURNSTILE_SITE_KEY; el formulario de /careers/ sale desactivado.');
+// Candidaturas para oportunidades futuras (no hay vacantes publicadas: sin JobPosting). El formulario envía a
+// /api/careers (worker/careers.js), que valida en el servidor y reenvía por correo; nada se guarda en la web.
+{
+  const opt = (list, ph) => `<option value="">${ph}</option>${list.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}`;
+  const fld = (id, label, input, req = true, hint = '') => `<div class="field" id="f-${id}"><label for="c-${id}">${label}${req ? ' <span aria-hidden="true">*</span>' : ' <span class="opt">(optional)</span>'}</label>${input}${hint ? `<span class="hint" id="h-${id}">${hint}</span>` : ''}<span class="err" id="e-${id}"></span></div>`;
+  const values = [['Professional workmanship', 'Doing the job right, testing our work and leaving every home clean.'], ['Customer service', 'Explaining problems in plain words and treating every homeowner with respect.'], ['Safety', 'Working safely around electricity, refrigerant, gas appliances, attics and crawl spaces.'], ['Continuous learning', 'Staying current with heat pumps, furnaces, controls and new equipment.'], ['Integrity', 'Honest recommendations, even when a repair costs less than a replacement.'], ['Teamwork', 'Technicians, installers and the office working together so customers get a smooth visit.']];
+  const form = `<form class="cform" name="careers" method="POST" action="/api/careers" enctype="multipart/form-data" novalidate data-max-mb="${careers.resumeMaxMB}" data-turnstile="${esc(turnstileSiteKey)}" data-tel="${site.phoneHref}" data-phone="${site.phone}" data-email="${site.email}">
+    <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <div class="cgrid">
+      ${fld('first', 'First name', '<input id="c-first" name="firstName" autocomplete="given-name" maxlength="60" required>')}
+      ${fld('last', 'Last name', '<input id="c-last" name="lastName" autocomplete="family-name" maxlength="60" required>')}
+      ${fld('email', 'Email address', '<input id="c-email" name="email" type="email" autocomplete="email" maxlength="254" required>')}
+      ${fld('phone', 'Phone number', '<input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(615) 555-0123" required>')}
+      ${fld('city', 'City and state', '<input id="c-city" name="cityState" autocomplete="address-level2" maxlength="80" placeholder="Smyrna, TN" required>')}
+      ${fld('position', 'Position of interest', `<select id="c-position" name="position" required>${opt(careers.positions, 'Choose one')}</select>`)}
+      ${fld('experience', 'Years of HVAC experience', `<select id="c-experience" name="experience" required>${opt(careers.experience, 'Choose one')}</select>`)}
+      <fieldset class="field" id="f-employment"><legend>Employment preference <span aria-hidden="true">*</span></legend><div class="choices">${careers.employment.map((x, i) => `<label><input type="radio" name="employment" value="${esc(x)}"${i === 0 ? ' id="c-employment"' : ''} required> ${esc(x)}</label>`).join('')}</div><span class="err" id="e-employment"></span></fieldset>
+      ${fld('availability', 'Availability', '<input id="c-availability" name="availability" maxlength="200" placeholder="When you could start, days and hours" required>')}
+      ${fld('epa', 'EPA Section 608 certification', `<select id="c-epa" name="epa">${opt(careers.epa, 'Choose one')}</select>`, false, 'Not required for office or entry-level roles.')}
+      <div class="wide">${fld('certs', 'Other relevant certifications or licenses', '<input id="c-certs" name="certifications" maxlength="300">', false)}</div>
+      <div class="wide">${fld('info', 'Additional information', '<textarea id="c-info" name="info" rows="4" maxlength="2000"></textarea>', false, 'Experience, skills or anything you’d like us to know. Please don’t include your Social Security number, date of birth or ID documents.')}</div>
+      <div class="wide">${fld('resume', 'Resume', `<input id="c-resume" name="resume" type="file" accept="application/pdf,.pdf" aria-describedby="h-resume">`, false, `PDF only, up to ${careers.resumeMaxMB} MB.`)}</div>
+      <div class="wide field" id="f-consent"><label class="check"><input id="c-consent" type="checkbox" name="consent" value="yes" required> <span>I agree that NexClima may use the information I submit to review my application and contact me about current or future job opportunities, as described in the <a href="/privacy-policy/#applicants">privacy policy</a>. <span aria-hidden="true">*</span></span></label><span class="err" id="e-consent"></span></div>
+    </div>
+    <p class="req-note">* Required. Submitting your information does not guarantee an interview or a job offer.</p>
+    ${turnstileSiteKey ? '<div class="ts-box" id="c-turnstile" aria-label="Security check"></div>' : `<p class="form-msg err" style="display:block">Online applications are temporarily unavailable. Please email ${site.email} or call ${site.phone}.</p>`}
+    <button type="submit" class="btn btn-sun"${turnstileSiteKey ? '' : ' disabled'}>Submit my information</button>
+    <div class="form-msg" role="alert"></div>
+    <noscript><p class="form-msg err" style="display:block">This form needs JavaScript. You can also call us at ${site.phone} or email ${site.email}.</p></noscript>
+  </form>
+  <div class="thanks" role="status">${icon('ok')}<div><h3>Thank you, we received your information</h3><p>We’ll keep it on file for future opportunities and contact you if a role opens that fits your experience.</p></div></div>`;
+  add('careers', layout({
+    slug: 'careers', heroImg: 'about', title: 'HVAC Careers in Middle Tennessee | NexClima',
+    desc: 'Build your HVAC career with NexClima, a locally owned residential HVAC company in La Vergne, TN. Share your information for future technician and office roles.',
+    ld: [crumbsLd([['Home', ''], ['Careers', 'careers']])],
+    body: `${hero({ img: 'about', crumbs: '<a href="/">Home</a> / Careers', h1: 'Build Your HVAC Career with NexClima', lead: 'NexClima Inc is a growing, locally owned residential HVAC company serving Middle Tennessee. We’re interested in connecting with motivated HVAC professionals and individuals looking to build a career in the heating and cooling industry. Submit your information to be considered for future opportunities as our team grows.', ticks: null, call: false })}
+  <section class="sec first"><div class="wrap split top">
+    ${head('Areas of interest', 'We collect applications for future opportunities. We don’t have specific openings listed right now; when a role opens that fits your experience, we’ll contact you.', '<a class="btn btn-sun" href="#apply">Submit your information</a>')}
+    <ul class="signs" data-stagger>${careers.positions.filter((x) => x !== 'Other').map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+  </div></section>
+  <section class="sec soft"><div class="wrap">${head('What we value')}
+    <div class="grid g3" data-stagger>${values.map(([h, p]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+  </div></section>
+  <section class="sec" id="apply"><div class="wrap"><div class="cbox" data-reveal>
+    <h2>Submit your information</h2>
+    <p>Tell us about yourself and the kind of work you’re interested in. A resume is optional.</p>
+    ${form}
+  </div></div></section>
+  <script src="/careers.js?v=${careersVer}" defer></script>
+  ${esBox({ h: 'Empleo en NexClima', p: 'Somos una empresa local de climatización residencial y atendemos en inglés y en español. Puede enviar sus datos con este formulario (puede escribir sus respuestas en español) o llamarnos para hablar en español sobre oportunidades futuras.' }, 'careers-es')}`,
+  }), { priority: '0.4' });
+}
+
 // ---------- Privacidad ----------
 add('privacy-policy', layout({
   slug: 'privacy-policy', title: 'Privacy Policy | NexClima', desc: `How NexClima collects and uses the information you send by phone, text, WhatsApp, email or our online form${site.ga4 ? ', how cookies are used' : ''} and how to update or delete it.`,
@@ -549,6 +607,12 @@ add('privacy-policy', layout({
   <p>When you contact NexClima by phone, text, WhatsApp, email or our online form, we collect the details you give us (such as your name, phone number, city and the problem with your system) only to respond to your request and schedule service.</p>
   <p>We do not sell or rent your information. We share it only with the people at NexClima who need it to help you, and with service providers that host this website and deliver form messages.</p>
   <p>${site.ga4 ? 'With your permission, this website uses Google Analytics cookies to understand how visitors use it, for example which pages lead to a call or a form request. They load only after you click “Accept” in the cookie notice, and you can change your choice at any time with “Cookie settings” at the bottom of any page.' : 'This website does not use analytics or advertising cookies.'}</p>
+  <h2 id="applicants">Job applicants</h2>
+  <p>If you submit your information on our <a href="/careers/">careers page</a>, we collect what you enter in the form: your name, email address, phone number, city and state, the position you’re interested in, your HVAC experience, employment preference, availability, EPA Section 608 certification and other certifications, any additional information you choose to share and, if you attach it, your resume (PDF). We don’t ask for Social Security numbers, dates of birth, banking information or identification documents; please don’t include them.</p>
+  <p>We use this information only to review your application and to contact you about current or future job opportunities at NexClima. Submitting it does not guarantee an interview or a job offer.</p>
+  <p>To block automated spam, the careers form uses Cloudflare Turnstile, which checks technical information about your browser and connection (such as your IP address) when you submit it. Cloudflare processes this information under its own privacy policy.</p>
+  <p>Your application is sent from our website, through our email delivery provider, to NexClima’s business email, where only the people at NexClima responsible for hiring can see it. It is not published, it is not stored on this website, and it is not sent to Google Analytics or used for advertising.</p>
+  <p>${careers.retention ? `${esc(careers.retention)} If you ask us to delete your application sooner, we will.` : 'We keep applications only while they are useful for considering you for opportunities at NexClima, and we delete your application sooner if you ask us to.'} To see, update or delete your application, contact us using the details below.</p>
   <p>To ask us to update or delete your information, call <a href="${site.phoneHref}">${site.phone}</a> or email <a href="mailto:${site.email}">${site.email}</a>.</p>
   <p>${esc(site.legalName)}, ${esc(site.street)}, ${esc(site.city)}, ${site.region} ${site.zip}.</p></div></section>`,
 }), { priority: '0.2' });
@@ -600,7 +664,9 @@ writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
   : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n`);
-writeFileSync(join(out, '_redirects'), `/careers/  /contact-us/  301\n/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n/favicon.ico  /favicon.png  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
+// URLs antiguas o cortas → página equivalente (301 directo, con y sin barra final para no encadenar redirecciones).
+const legacy = [['nashville', 'hvac-services-nashville-tn'], ['antioch', 'hvac-services-antioch-tn'], ['contact', 'contact-us'], ['services', 'hvac-services'], ['residential-hvac-services', 'hvac-services']];
+writeFileSync(join(out, '_redirects'), `${legacy.map(([from, to]) => `/${from}  /${to}/  301\n/${from}/  /${to}/  301\n`).join('')}/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n/favicon.ico  /favicon.png  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);
 
 // llms.txt: resumen en texto para buscadores con IA (ChatGPT, Perplexity, Claude…). Solo datos de data.mjs.
 // Puntuación tipográfica pasada a ASCII (’ – “ …) para que se lea bien aunque un cliente ignore el charset; las letras

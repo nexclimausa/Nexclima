@@ -4,6 +4,38 @@ Sitio estático, rápido y sin WordPress, con 21 páginas, Tailwind CSS y animac
 unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa unos 9 MB y hace 84).
 
 ## Cómo se usa
+- Empleo (`/careers/`): las candidaturas llegan por correo (Resend) a `LEAD_TO` (o a `CAREERS_TO` si se crea), con el
+  PDF adjunto (máx. 1 MB) y el asunto `[NexClima Careers] …`. **Responsabilidad de NexClima** (la web no borra correos):
+  - Conservación: 12 meses, salvo que la ley exija más. Una vez al mes, buscar en Gmail
+    `subject:"[NexClima Careers]" older_than:12m`, borrar esos correos y vaciar la papelera.
+  - Si un candidato pide ver, corregir o borrar su candidatura: buscarla por su nombre o email y responder o borrarla
+    (también de la papelera) en un plazo razonable.
+  - El PDF solo se comprueba como PDF y por tamaño; **no se analiza en busca de virus**. Ábrelo con el visor de Gmail.
+
+### Activar la protección antibots del formulario de empleo (Turnstile, gratis)
+Sin estos pasos, `/careers/` sale con el formulario desactivado y un aviso para escribir o llamar. Hazlo **antes de
+publicar** el PR #9.
+1. En Cloudflare: **Turnstile → Add widget**. Nombre: `NexClima Careers`. Hostnames: `nexclima.us`. Modo:
+   **Managed**. Guardar. Cloudflare muestra una **Site Key** (pública) y una **Secret Key** (secreta).
+2. **Site Key** (pública): ponla en `src/data.mjs` → `careers.turnstileSiteKey: '…'` (o pásala para que se suba).
+   Mejor ahí que como variable de build: así la página es igual en local y en Cloudflare y su `lastmod` no se pierde.
+3. **Secret Key** (secreta): Workers & Pages → `nexclima` → Settings → Variables and Secrets → Add → tipo **Secret**,
+   nombre `TURNSTILE_SECRET_KEY`, valor la Secret Key. O en una terminal: `npx wrangler secret put TURNSTILE_SECRET_KEY`.
+   **Nunca** la pongas en el repositorio, en `wrangler.jsonc`, en el chat ni en la página.
+4. Límite de envíos (5 por minuto por IP): no hay que hacer nada, va en `wrangler.jsonc`. El primer despliegue confirma
+   que la cuenta lo admite (la vista previa del PR #9 ya se ha publicado con él).
+5. Tras publicar: enviar una candidatura de prueba con un PDF de menos de 1 MB y comprobar que llega a Gmail.
+
+### Probar en una vista previa sin claves reales
+Las vistas previas no reciben los secretos de producción ni la clave de Resend (no envían correos). Para probar:
+1. En Workers & Pages → `nexclima` → Settings → Build → variables de build de las ramas que no son producción:
+   `TURNSTILE_SITE_KEY` = `1x00000000000000000000AA` (clave de prueba de Cloudflare: siempre pasa).
+2. Secreto de las vistas previas: `npx wrangler preview secret put TURNSTILE_SECRET_KEY` con el valor
+   `1x0000000000000000000000000000000AA` (prueba: siempre pasa). Para probar el rechazo, usa `2x00000000000000000000AB`
+   (site key) y `2x0000000000000000000000000000000AA` (secreto).
+3. En la vista previa, `/careers/` muestra el widget con «For testing only». Al enviar: con las claves 1x el servidor
+   pasa Turnstile y responde con el aviso de error porque la vista previa no tiene Resend (correcto: nada se envía);
+   con las 2x sale «We couldn’t verify the security check». Seis envíos en un minuto dan «Too many attempts».
 - `lastmod` del sitemap: cada URL lleva la fecha en que cambió de verdad su contenido (title, description, JSON-LD y
   texto visible). Se guarda en `src/lastmod.json`, que el build en local actualiza; súbelo junto con el cambio.
 - Datos y textos: `src/data.mjs`. Estilos (Tailwind v4): `src/styles.css`. Animaciones y formulario (Motion): `src/app.js`.

@@ -248,7 +248,7 @@
   .areas a:hover { border-color: var(--ice); transform: translateY(-2px); box-shadow: 0 14px 26px -16px rgba(13,34,56,.35) }
   .areas a span { font-weight: 500; color: var(--muted); font-size: .85rem }
   @media (max-width: 900px) { .areas { grid-template-columns: repeat(2, 1fr) } }
-  @media (max-width: 420px) { .areas { grid-template-columns: 1fr } }
+  @media (max-width: 480px) { .areas { grid-template-columns: 1fr } }
 
   .faq details { border-bottom: 1px solid var(--line) }
   .faq summary { cursor: pointer; list-style: none; padding: 20px 44px 20px 0; font-weight: 700; font-size: 1.08rem; color: var(--navy); position: relative; transition: color .2s }
@@ -272,7 +272,7 @@
   .facts svg { width: 22px; height: 22px; color: var(--ice); flex: none; margin-top: 3px }
   .tel { white-space: nowrap }
   .on-dark .tel { color: #fff; font-weight: 600 }
-  @media (min-width: 701px) { .city-intro { padding-bottom: 64px } }
+  @media (min-width: 701px) { .city-intro { padding-bottom: 48px } .city-intro + .sec { padding-top: 64px } }
   .assure { padding: 56px 0 }
   .assure-grid { display: grid; gap: 18px }
   .assure-grid.two { grid-template-columns: 1fr 1fr }
@@ -285,12 +285,34 @@
   .assure-item > div { min-width: 0 }
   @media (max-width: 420px) { .assure-item { gap: 12px; padding: 22px 18px } .assure-item > svg { width: 28px; height: 28px } }
   .topbar-r { display: flex; align-items: center; gap: 10px; white-space: nowrap }
+  /* Formulario de empleo (/careers/): reutiliza .field, .form-msg y .thanks */
+  .cbox { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 32px; box-shadow: 0 20px 50px -30px rgba(8,21,34,.35) }
+  .cbox > h2 { margin-top: 0 }
+  .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; margin: 20px 0 8px }
+  .cgrid .wide { grid-column: 1 / -1 }
+  .cgrid .field { align-content: start }
+  .cform textarea, .cform input[type=file] { font: inherit; font-size: 1rem; width: 100%; padding: 10px 14px; border: 1.5px solid #c5ced8; border-radius: 11px; background: #fff; color: var(--ink) }
+  .cform textarea:focus, .cform input[type=file]:focus { border-color: var(--ice); outline: none; box-shadow: 0 0 0 4px rgba(31,122,224,.16) }
+  .field.bad textarea, .field.bad input[type=file] { border-color: var(--err) }
+  .cform fieldset { border: 0; padding: 0; margin: 0 }
+  .cform legend { font-weight: 700; font-size: .85rem; color: var(--navy); padding: 0; margin-bottom: 6px }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px 18px; min-height: 52px; align-items: center }
+  .choices label, .cform .check { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; font-size: .95rem; color: var(--ink); cursor: pointer }
+  .choices input, .cform .check input { width: 24px; height: 24px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: var(--ice) }
+  .field .hint { color: var(--muted); font-size: .82rem }
+  .field .opt { font-weight: 500; color: var(--muted) }
+  .req-note { color: var(--muted); font-size: .85rem; margin: 6px 0 16px }
+  .ts-box { margin: 0 0 16px; min-height: 65px; max-width: 100% }
+  .cbox.done .cform { display: none }
+  .cbox.done .thanks { display: flex }
+  @media (max-width: 620px) { .cgrid { grid-template-columns: 1fr } .cbox { padding: 22px 18px } }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 }
   .tags li { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .92rem }
 
   .offer { border: 2px dashed var(--sun); border-radius: var(--r); padding: 28px; background: #fffaf0; display: flex; flex-direction: column; gap: 8px }
   .offer .price { font-size: 2.6rem; font-weight: 800; color: var(--navy); line-height: 1 }
   .offer s { color: var(--muted); font-size: 1.1rem }
+  .offer > .btn:last-child { margin-top: auto }
 
   /* Pie */
   .site-foot { background: #081522; color: #a9bbcc; padding: 60px 0 112px; font-size: .95rem }

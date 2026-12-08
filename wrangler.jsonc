@@ -14,7 +14,13 @@
   // No borrar las variables puestas a mano en el panel de Cloudflare al publicar.
   "keep_vars": true,
   "observability": { "enabled": true },
-  // Vistas previas de PR (`wrangler preview`). Vacío = valores por defecto. Ojo: las previews NO heredan "vars" ni
-  // secretos de arriba, así que el formulario de una preview no envía correos de leads (solo producción los envía).
-  "previews": {}
+  // Límite de envíos del formulario de empleo (/api/careers): 5 por minuto por IP y ubicación de Cloudflare. Sin coste
+  // adicional. Los secretos (RESEND_API_KEY, TURNSTILE_SECRET_KEY) nunca van en este archivo.
+  "ratelimits": [{ "name": "CAREERS_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Vistas previas de PR (`wrangler preview`). Ojo: las previews NO heredan "vars", secretos ni bindings de arriba, así
+  // que el formulario de una preview no envía correos (solo producción los envía). El límite de empleo se repite aquí
+  // con otro contador (namespace) para poder probarlo en la vista previa sin afectar a producción.
+  "previews": {
+    "ratelimits": [{ "name": "CAREERS_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }]
+  }
 }

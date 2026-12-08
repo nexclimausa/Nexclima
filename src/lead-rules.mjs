@@ -39,3 +39,15 @@ export function check(f, lists) {
   return reasons;
 }
 
+
+// Correo con forma válida (formulario de empleo). Sin enlaces ni espacios; dominio con punto y extensión.
+export function validEmail(e) {
+  const s = String(e || '').trim();
+  return s.length <= 254 && /^[^\s@<>()[\]\\,;:"]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s);
+}
+
+// Texto libre corto: sin enlaces ni etiquetas (los bots rellenan los campos con URLs).
+export function plainText(t, min, max) {
+  const s = String(t || '').trim();
+  return s.length >= min && s.length <= max && !/https?:|www\.|<|>/i.test(s);
+}

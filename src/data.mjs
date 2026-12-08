@@ -30,7 +30,7 @@ export const site = {
   // Aprobados por NexClima el 04-12-2026 tras revisarlos a mano (detalle en el PR #7). Sin URLs con utm_: sameAs son
   // perfiles del negocio, no enlaces hacia esta web.
   // - Pendientes (no añadir hasta que NexClima lo apruebe): Bing Places (publicación en curso), Apple Business Connect
-  //   (aprobación), Dun & Bradstreet (cambio de dirección pendiente), BuildZoom y CityOf (dirección antigua), SICCODE.
+  //   (aprobación), CurbWaste, BBB, ZoomInfo, BuildZoom y CityOf (dirección antigua), SICCODE y otros sin verificar.
   // - Nunca: hvacinnashville.com (petición expresa de NexClima).
   sameAs: [
     'https://maps.google.com/?cid=15340710423373047795', // Perfil de Empresa de Google (= reviewsUrl)
@@ -41,6 +41,10 @@ export const site = {
     'https://www.showmelocal.com/36774079-nexclima-inc-la-vergne', // verificado a mano por NexClima (la web bloquea bots)
     'https://www.manta.com/c/m1wh6gc/nexclima-inc', // domingo cerrado corregido; «Murfreesboro» es solo la etiqueta del mapa
     'https://www.yelp.com/biz/nexclima-la-vergne', // URL confirmada por NexClima
+    // Añadidos el 08-12-2026, verificados por NexClima:
+    'https://hvacservice.io/tn/nashville/nexclima',
+    'https://www.mapquest.com/us/tennessee/nexclima-646062193',
+    'https://www.dnb.com/business-directory/company-profiles/nexclima-inc.3c0b0f281b23f37995e0f70b861be6fb',
   ],
   // Destino del formulario: el Worker de Cloudflare que filtra el spam (worker/lead.js) y envía los leads buenos
   // por correo (Resend) a nexclima.usa@gmail.com.
@@ -252,25 +256,25 @@ export const services = [
 export const cities = [
   {
     slug: 'hvac-services-la-vergne-tn',
-    es: { h: 'Aire acondicionado y calefacción en La Vergne', p: '¿Necesita reparación de aire acondicionado o calefacción en La Vergne, TN? Nuestro taller está en Murfreesboro Road, aquí mismo en La Vergne, y le atendemos en español para ayudarle a diagnosticar y resolver los problemas de su sistema HVAC residencial.' }, // bloque en español (lang="es")
+    es: { h: 'Aire acondicionado y calefacción en La Vergne', p: '¿Necesita reparación de aire acondicionado o calefacción en La Vergne, TN? Nuestro equipo tiene su base aquí mismo en La Vergne, y le atendemos en español para ayudarle a diagnosticar y resolver los problemas de su sistema HVAC residencial.' }, // bloque en español (lang="es")
     name: 'La Vergne',
     county: 'Rutherford County',
     zips: ['37086'],
-    drive: 'Our shop is on Murfreesboro Road in La Vergne',
+    drive: 'Our HVAC team is based right here in La Vergne',
     areas: ['Lake Forest', 'Waldron Road', 'Old Nashville Highway', 'Murfreesboro Road', 'Smyrna line'],
-    intro: 'La Vergne is home base. Our shop is on Murfreesboro Road, so homeowners here get us the fastest of anywhere we work.',
+    intro: 'La Vergne is home base. Our HVAC team is based right here, so homeowners here get us the fastest of anywhere we work.',
     local: 'Many La Vergne neighborhoods were built from the 1980s through the 2000s, which means a lot of original heat pumps and air handlers are now at or past the end of their life. We see plenty of failed capacitors and worn blower motors in summer, and heat pumps that struggle in the January cold snaps.',
     nearby: ['hvac-services-smyrna-tn', 'hvac-services-nashville-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-antioch-tn'],
   },
   {
     slug: 'hvac-services-smyrna-tn',
-    es: { h: 'Servicio HVAC en español en Smyrna', p: 'Smyrna está justo al lado de nuestro taller en La Vergne. Llámenos o escríbanos por mensaje de texto o WhatsApp en español para reparar o dar mantenimiento a su aire acondicionado, bomba de calor o calefacción.' }, // bloque en español (lang="es")
+    es: { h: 'Servicio HVAC en español en Smyrna', p: 'Smyrna está justo al lado de La Vergne, donde tiene su base nuestro equipo. Llámenos o escríbanos por mensaje de texto o WhatsApp en español para reparar o dar mantenimiento a su aire acondicionado, bomba de calor o calefacción.' }, // bloque en español (lang="es")
     name: 'Smyrna',
     county: 'Rutherford County',
     zips: ['37167'],
-    drive: 'About 10 minutes from our La Vergne shop',
+    drive: 'About 10 minutes from our La Vergne base',
     areas: ['Downtown Smyrna', 'Lee Victory Parkway', 'Sam Ridley Parkway', 'Almaville Road', 'Rocky Fork'],
-    intro: 'Smyrna is right next door to our La Vergne shop, so we are often at your house the same day you call.',
+    intro: 'Smyrna is right next door to our La Vergne base, so we are often at your house the same day you call.',
     local: 'Smyrna has grown fast, with newer subdivisions along Sam Ridley and Almaville and older homes near downtown. Newer homes often have builder-grade systems that need their first major repair around year eight to twelve; older homes often need duct work along with the equipment.',
     nearby: ['hvac-services-la-vergne-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-nashville-tn'],
   },
@@ -280,7 +284,7 @@ export const cities = [
     name: 'Murfreesboro',
     county: 'Rutherford County',
     zips: ['37127', '37128', '37129', '37130'],
-    drive: 'About 20 minutes from our La Vergne shop',
+    drive: 'About 20 minutes from our La Vergne base',
     areas: ['Blackman', 'Siegel', 'Indian Hills', 'Downtown & MTSU area', 'Gateway'],
     intro: 'From Blackman to the MTSU area, we repair and maintain heating and cooling systems for Murfreesboro homeowners and landlords.',
     local: 'Murfreesboro mixes historic homes near the square, rental houses around MTSU and large newer neighborhoods out toward Blackman and Siegel. Rentals in particular benefit from yearly tune-ups: a clogged filter or drain line left too long is the most common cause of a summer no-cool call.',
@@ -292,9 +296,9 @@ export const cities = [
     name: 'Nashville',
     county: 'Davidson County',
     zips: ['37013', '37211', '37217', '37214', '37076'],
-    drive: 'About 15–25 minutes from our La Vergne shop',
+    drive: 'About 15–25 minutes from our La Vergne base',
     areas: ['Antioch', 'Cane Ridge', 'Donelson', 'Hermitage', 'Crieve Hall'],
-    intro: 'We serve Nashville homeowners from Antioch and Cane Ridge to Donelson and Hermitage, a short drive up I-24 from our shop.',
+    intro: 'We serve Nashville homeowners from Antioch and Cane Ridge to Donelson and Hermitage, a short drive up I-24 from La Vergne.',
     local: 'Nashville’s humid summers and high pollen counts are hard on HVAC systems and on the people living with them. A system that is oversized, has a dirty coil or leaky ducts will leave the house clammy even when the thermostat is satisfied. We look at humidity and airflow, not just temperature.',
     nearby: ['hvac-services-la-vergne-tn', 'hvac-services-brentwood-tn', 'hvac-services-mt-juliet-tn'],
   },
@@ -303,7 +307,7 @@ export const cities = [
     name: 'Brentwood',
     county: 'Williamson County',
     zips: ['37027'],
-    drive: 'About 25 minutes from our La Vergne shop',
+    drive: 'About 25 minutes from our La Vergne base',
     areas: ['Maryland Farms', 'Concord Road', 'Crockett Road', 'Raintree', 'Brentwood Hills'],
     intro: 'Brentwood homes are larger than average, and many have two or three systems. We service, repair and replace each of them.',
     local: 'Many Brentwood homes run separate systems for the main floor, the upstairs and the bonus room, often with zoning. When one zone won’t keep up, the cause can be the equipment, a damper or the ducts. We check the whole setup so you don’t replace a unit that wasn’t the problem.',
@@ -314,7 +318,7 @@ export const cities = [
     name: 'Franklin',
     county: 'Williamson County',
     zips: ['37064', '37067', '37069'],
-    drive: 'About 30 minutes from our La Vergne shop',
+    drive: 'About 30 minutes from our La Vergne base',
     areas: ['Downtown Franklin', 'Cool Springs', 'Westhaven', 'Fieldstone Farms', 'Berry Farms'],
     intro: 'From historic homes downtown to newer neighborhoods in Westhaven and Berry Farms, we keep Franklin homes comfortable year-round.',
     local: 'Franklin’s older homes often have systems squeezed into crawl spaces and attics never meant for modern equipment, while newer homes tend to have high-efficiency heat pumps that need correct setup to deliver the savings they promise. Both reward a technician who takes time to look before quoting.',
@@ -325,7 +329,7 @@ export const cities = [
     name: 'Mt. Juliet',
     county: 'Wilson County',
     zips: ['37122'],
-    drive: 'About 25 minutes from our La Vergne shop',
+    drive: 'About 25 minutes from our La Vergne base',
     areas: ['Providence', 'Del Webb Lake Providence', 'Willoughby Station', 'Nonaville Road', 'Gladeville'],
     intro: 'Mt. Juliet keeps growing, and so do the heating and cooling needs of its homes. We serve the whole city, from Providence to Gladeville.',
     local: 'A large share of Mt. Juliet homes were built in the last twenty years, so many systems are reaching the age where the first big repairs show up. Near Old Hickory Lake, extra humidity makes clean coils and a clear drain line especially important.',
@@ -336,7 +340,7 @@ export const cities = [
     name: 'Lebanon',
     county: 'Wilson County',
     zips: ['37087', '37090'],
-    drive: 'About 35 minutes from our La Vergne shop',
+    drive: 'About 35 minutes from our La Vergne base',
     areas: ['Downtown Lebanon', 'Cumberland University area', 'Hickory Ridge', 'Five Oaks', 'South Hartmann'],
     intro: 'We bring residential heating and cooling service to Lebanon homeowners, from the historic square to the newer neighborhoods off South Hartmann.',
     local: 'Lebanon has older homes near the square and the university, and plenty of newer construction toward I-40. Older houses often need a look at the ductwork and insulation along with the equipment; on newer ones, regular maintenance keeps the warranty and the efficiency intact.',
@@ -346,16 +350,16 @@ export const cities = [
     // Añadida el 30-11-2026: NexClima confirma que Antioch es zona activa de servicio (se omitió en el sitio nuevo).
     // Antioch es una comunidad de Nashville (Davidson County), no una ciudad: NexClima no tiene oficina allí.
     slug: 'hvac-services-antioch-tn',
-    es: { h: 'Reparación de aire acondicionado y calefacción en Antioch', p: 'Antioch queda muy cerca de nuestro taller en La Vergne, por Murfreesboro Pike o la I-24. Llámenos y hable en español: reparamos, damos mantenimiento y reemplazamos aires acondicionados, bombas de calor y hornos (furnaces) en casas de Antioch. La visita de diagnóstico cuesta $99 y no se cobra si hacemos la reparación.' }, // bloque en español (lang="es")
+    es: { h: 'Reparación de aire acondicionado y calefacción en Antioch', p: 'Antioch queda muy cerca de La Vergne, donde tiene su base nuestro equipo, por Murfreesboro Pike o la I-24. Llámenos y hable en español: reparamos, damos mantenimiento y reemplazamos aires acondicionados, bombas de calor y hornos (furnaces) en casas de Antioch. La visita de diagnóstico cuesta $99 y no se cobra si hacemos la reparación.' }, // bloque en español (lang="es")
     name: 'Antioch',
     partOf: 'Nashville',
     county: 'Davidson County',
     zips: ['37013'],
-    drive: 'A short drive up Murfreesboro Pike or I-24 from our La Vergne shop',
+    drive: 'A short drive up Murfreesboro Pike or I-24 from our La Vergne base',
     areas: ['Hickory Hollow', 'Bell Road', 'Blue Hole Road', 'Murfreesboro Pike', 'Cane Ridge'],
     h1: 'Heating &amp; AC Repair in <span class="hl">Antioch, TN</span>',
     meta: 'Residential AC repair, heating repair, tune-ups and HVAC replacement in Antioch, TN. $99 diagnostic. Call NexClima at (615) 669-9287.',
-    intro: 'Antioch is part of Nashville, in southeast Davidson County, right next door to La Vergne. From our shop on Murfreesboro Road we repair, maintain and replace heating and cooling systems for Antioch homes.',
+    intro: 'Antioch is part of Nashville, in southeast Davidson County, right next door to La Vergne. Our La Vergne-based HVAC team repairs, maintains and replaces heating and cooling systems for Antioch homes.',
     local: 'Antioch homes range from established subdivisions to townhomes, condos and newer construction toward Cane Ridge, and most of them depend on a central air conditioner or a heat pump through humid Nashville summers and cold January snaps. Whether you need AC repair, heating repair, a furnace or heat pump fixed, a seasonal tune-up or a new system, it’s the same local team that answers the phone.',
     about: 'Every visit starts with a diagnosis. The technician tests the system, shows you what failed and gives you the price before any work starts. The diagnostic visit is $99, and it’s waived if you go ahead with the repair.',
     problems: [
@@ -373,7 +377,7 @@ export const cities = [
       'system-replacement': 'HVAC replacement in Antioch: new heat pumps, air conditioners and furnaces sized to your home.',
     },
     faq: [
-      ['Does NexClima provide AC repair in Antioch, TN?', 'Yes. Antioch is one of the areas we serve from our shop in La Vergne. We repair central air conditioners and heat pumps of every major brand, including systems that run but blow warm air, freeze up, leak water or won’t start.'],
+      ['Does NexClima provide AC repair in Antioch, TN?', 'Yes. Antioch is one of the areas our La Vergne-based HVAC team serves. We repair central air conditioners and heat pumps of every major brand, including systems that run but blow warm air, freeze up, leak water or won’t start.'],
       ['How much does an HVAC diagnostic visit cost in Antioch?', 'The diagnostic visit is $99, the same as everywhere we work. If you go ahead with the repair, you only pay for the repair: the $99 is waived. You get the price before any work starts.'],
       ['Do you offer same-day HVAC repair in Antioch?', 'Same-day service is available, depending on that day’s schedule. Call (615) 669-9287 and we’ll give you the earliest time we have.'],
       ['Do you repair furnaces and heat pumps in Antioch?', 'Yes. We repair heat pumps, gas furnaces and electric furnaces, from defrost and refrigerant problems to ignitors, flame sensors, heat strips and thermostats.'],
@@ -386,7 +390,7 @@ export const cities = [
 ];
 
 export const homeFaq = [
-  ['How fast can you come out?', 'We offer same-day service. Call us and we’ll give you the earliest time we have; homes close to our La Vergne shop, in La Vergne, Smyrna and southeast Nashville, are usually the quickest to reach.'],
+  ['How fast can you come out?', 'We offer same-day service when available. Call us and we’ll give you the earliest time we have; homes close to our La Vergne-based team, in La Vergne, Smyrna and southeast Nashville, are usually the quickest to reach.'],
   ['How much does a diagnostic visit cost?', 'The diagnostic visit is $99. If you go ahead with the repair, you only pay for the repair: the $99 is waived.'],
   ['What are the signs my AC system needs repair?', 'Warm air from the vents, ice on the lines, water around the indoor unit, new noises, a breaker that trips, or a power bill that jumps without a reason.'],
   ['Why is airflow weak in some rooms?', 'Usually a dirty filter or coil, a blower problem, closed or blocked vents, or leaky or undersized ductwork. We measure airflow to find which one it is.'],
@@ -425,3 +429,24 @@ export const specials = [
   },
 ];
 export const specialsConfirmed = true; // confirmado 28-11-2026 (false = página oculta y con noindex)
+
+// Empleo (/careers/): se recogen candidaturas para oportunidades futuras. No hay vacantes publicadas: no añadir
+// sueldos, beneficios, vacantes, garantías de empleo ni programas de aprendizaje sin confirmación de NexClima.
+// Las candidaturas llegan por correo (Resend, como los leads) a CAREERS_TO o, si no existe, a LEAD_TO; no se guardan en
+// la web ni van a Google Analytics. El currículum es opcional: solo PDF, hasta resumeMaxMB.
+export const careers = {
+  positions: ['HVAC Service Technician', 'HVAC Installer', 'HVAC Maintenance Technician', 'HVAC Helper / Apprentice', 'Customer Service Representative', 'Dispatcher', 'HVAC Sales Representative', 'Other'],
+  experience: ['None yet', 'Less than 1 year', '1–2 years', '3–5 years', '6–10 years', 'More than 10 years'],
+  employment: ['Full-Time', 'Part-Time', 'Flexible'],
+  epa: ['Type I', 'Type II', 'Type III', 'Universal', 'None', 'Not Applicable'],
+  // 1 MB: en el plan gratuito de Workers (10 ms de CPU por petición) un PDF de 1 MB usa ~5 ms; 3 MB llegaba a ~13 ms.
+  // Con Workers Paid se puede subir a 3.
+  resumeMaxMB: 1,
+  // Cloudflare Turnstile (antibots) del formulario de empleo. La «site key» es pública: puede ir aquí o en la variable de
+  // build TURNSTILE_SITE_KEY (Workers Builds). La clave SECRETA nunca va en el repositorio: es el secreto del Worker
+  // TURNSTILE_SECRET_KEY. Sin site key, el formulario sale desactivado con un aviso (no se envía nada sin protección).
+  turnstileSiteKey: '0x4AAAAAAGldMqipOxXn9Qxs', // widget «NexClima Careers» (hostname nexclima.us, Managed), 09-12-2026
+  // Plazo de conservación aprobado por NexClima (09-12-2026): 12 meses. Lo cumple NexClima a mano en el correo
+  // (ver LEEME.md: búsqueda mensual de «[NexClima Careers]» con más de 12 meses y borrado). Sale en la política de privacidad.
+  retention: 'We keep applications for up to 12 months after we receive them, unless a longer period is required by law, and then delete them from our email.',
+};
