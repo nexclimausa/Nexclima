@@ -61,7 +61,9 @@ export async function handleCareers(request, env) {
   if (f.resume) {
     const data = typeof f.resume.data === 'string' ? f.resume.data : '';
     const size = Math.floor(data.length * 3 / 4) - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0);
-    const okB64 = data.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data);
+    // Comprobación barata (el plan gratuito de Workers da ~10 ms de CPU): longitud múltiplo de 4 y principio y final en
+    // base64. Resend rechaza un base64 corrupto y entonces el navegador muestra el aviso de error.
+    const okB64 = data.length % 4 === 0 && /^[A-Za-z0-9+/]{64}/.test(data) && /[A-Za-z0-9+/]{2}={0,2}$/.test(data.slice(-8));
     if (!okB64 || !data.startsWith('JVBERi0') || size > MAX_PDF || size < 100) bad.push('resume');
     else {
       const clean = String(f.resume.name || 'resume.pdf').replace(/[^A-Za-z0-9._ -]/g, '').replace(/\.pdf$/i, '').slice(0, 80) || 'resume';
@@ -82,25 +84,29 @@ export async function handleCareers(request, env) {
     ['Availability', a.availability], ['EPA 608', a.epa || '—'], ['Other certifications', a.certifications || '—'],
     ['Additional information', a.info || '—'], ['Resume', attachment ? `Attached (${attachment.filename})` : 'Not attached'], ['Consent', 'Yes']];
   const html = `<h2 style="margin:0 0 12px">New job application from the website</h2>
-<p style="margin:0 0 12px;color:#536170">Submitted for future opportunities. Handle according to NexClima’s applicant privacy policy.</p>
+<p style="margin:0 0 12px;color:#536170">Submitted for future opportunities. Keep for up to 12 months, then delete (applicant privacy policy).</p>${attachment ? '<p style="margin:0 0 12px;color:#b42318">The attached file was only checked to be a PDF under the size limit. It has <b>not</b> been scanned for malware: open it in Gmail’s viewer rather than downloading and running it.</p>' : ''}
 <table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#536170;vertical-align:top">${k}</td><td><b>${esc(v).replace(/\n/g, '<br>')}</b></td></tr>`).join('')}</table>`;
-  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}${attachment ? '\n\nThe attached file was only checked to be a PDF under the size limit. It has NOT been scanned for malware.' : ''}\n\nKeep for up to 12 months, then delete (applicant privacy policy).`;
 
+  // El PDF (ya en base64) se pega tal cual en el JSON, sin volver a serializarlo: ahorra CPU en el plan gratuito.
+  const msg = JSON.stringify({
+    from: env.LEAD_FROM || 'NexClima Website <onboarding@resend.dev>',
+    to: [to],
+    reply_to: a.email,
+    subject: `[NexClima Careers] ${a.position} · ${a.firstName} ${a.lastName}`,
+    html, text,
+  });
+  const body = attachment ? `${msg.slice(0, -1)},"attachments":[{"filename":${JSON.stringify(attachment.filename)},"content":"${attachment.content}"}]}` : msg;
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.LEAD_FROM || 'NexClima Website <onboarding@resend.dev>',
-      to: [to],
-      reply_to: a.email,
-      subject: `Job application: ${a.position} · ${a.firstName} ${a.lastName}`,
-      html, text,
-      ...(attachment ? { attachments: [attachment] } : {}),
-    }),
+    body,
   }).catch(() => null);
   if (!r || !r.ok) {
     console.error('No se pudo enviar la candidatura por correo', r ? r.status : 'sin respuesta');
     return json({ ok: false }, 502);
   }
-  return json({ ok: true });
+  // «accepted»: solo cuando Resend ha aceptado el correo. El spam descartado responde { ok: true } sin «accepted», así el
+  // navegador muestra lo mismo pero no cuenta la candidatura en Analytics.
+  return json({ ok: true, accepted: true });
 }

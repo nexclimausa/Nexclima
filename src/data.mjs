@@ -439,8 +439,10 @@ export const careers = {
   experience: ['None yet', 'Less than 1 year', '1–2 years', '3–5 years', '6–10 years', 'More than 10 years'],
   employment: ['Full-Time', 'Part-Time', 'Flexible'],
   epa: ['Type I', 'Type II', 'Type III', 'Universal', 'None', 'Not Applicable'],
-  resumeMaxMB: 3,
-  // PENDIENTE DE NEXCLIMA: plazo de conservación de las candidaturas. Mientras sea null, la política de privacidad dice
-  // que se conservan mientras sean útiles para valorar al candidato y que se borran antes si lo pide (sin inventar plazos).
-  retention: null,
+  // 1 MB: en el plan gratuito de Workers (10 ms de CPU por petición) un PDF de 1 MB usa ~5 ms; 3 MB llegaba a ~13 ms.
+  // Con Workers Paid se puede subir a 3.
+  resumeMaxMB: 1,
+  // Plazo de conservación aprobado por NexClima (09-12-2026): 12 meses. Lo cumple NexClima a mano en el correo
+  // (ver LEEME.md: búsqueda mensual de «[NexClima Careers]» con más de 12 meses y borrado). Sale en la política de privacidad.
+  retention: 'We keep applications for up to 12 months after we receive them, unless a longer period is required by law, and then delete them from our email.',
 };

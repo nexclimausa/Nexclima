@@ -52,7 +52,7 @@ d.querySelectorAll('form.cform').forEach((form) => {
       experience: val('experience') ? '' : 'Choose your years of experience.',
       employment: form.querySelector('[name=employment]:checked') ? '' : 'Choose an employment preference.',
       availability: plainText(val('availability'), 2, 200) ? '' : 'Tell us when you’re available.',
-      resume: !file ? '' : !/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf') ? 'Attach your resume as a PDF file.' : file.size > maxMB * 1048576 ? `The PDF must be ${maxMB} MB or smaller.` : '',
+      resume: !file ? '' : !/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf') ? 'Attach your resume as a PDF file.' : file.size > maxMB * 1048576 ? `The PDF must be ${maxMB} MB or smaller. You can also email your resume to ${form.dataset.email}.` : '',
       consent: el.consent.checked ? '' : 'Please check this box to send your information.',
     };
     Object.entries(errs).forEach(([k, v]) => mark(k, v));
@@ -84,7 +84,8 @@ d.querySelectorAll('form.cform').forEach((form) => {
         return;
       }
       if (!r.ok || !out.ok) throw new Error(String(r.status));
-      track('careers_application');
+      // Solo si el servidor confirma que el correo se ha aceptado (el spam descartado no trae «accepted»).
+      if (out.accepted === true) track('careers_application');
       box.classList.add('done');
       const h = box.querySelector('.thanks h3'); h.setAttribute('tabindex', '-1'); h.focus();
     } catch {

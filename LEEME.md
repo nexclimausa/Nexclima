@@ -4,8 +4,13 @@ Sitio estático, rápido y sin WordPress, con 21 páginas, Tailwind CSS y animac
 unos 310-400 KB en unas 10 peticiones, fotos incluidas (el sitio actual pesa unos 9 MB y hace 84).
 
 ## Cómo se usa
-- Empleo (`/careers/`): las candidaturas llegan por correo (Resend) a `CAREERS_TO` o, si no existe, a `LEAD_TO`, con el
-  PDF adjunto. **Pendiente de NexClima:** el plazo de conservación (`careers.retention` en `src/data.mjs`).
+- Empleo (`/careers/`): las candidaturas llegan por correo (Resend) a `LEAD_TO` (o a `CAREERS_TO` si se crea), con el
+  PDF adjunto (máx. 1 MB) y el asunto `[NexClima Careers] …`. **Responsabilidad de NexClima** (la web no borra correos):
+  - Conservación: 12 meses, salvo que la ley exija más. Una vez al mes, buscar en Gmail
+    `subject:"[NexClima Careers]" older_than:12m`, borrar esos correos y vaciar la papelera.
+  - Si un candidato pide ver, corregir o borrar su candidatura: buscarla por su nombre o email y responder o borrarla
+    (también de la papelera) en un plazo razonable.
+  - El PDF solo se comprueba como PDF y por tamaño; **no se analiza en busca de virus**. Ábrelo con el visor de Gmail.
 - `lastmod` del sitemap: cada URL lleva la fecha en que cambió de verdad su contenido (title, description, JSON-LD y
   texto visible). Se guarda en `src/lastmod.json`, que el build en local actualiza; súbelo junto con el cambio.
 - Datos y textos: `src/data.mjs`. Estilos (Tailwind v4): `src/styles.css`. Animaciones y formulario (Motion): `src/app.js`.

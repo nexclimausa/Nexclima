@@ -64,7 +64,8 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 - Para probar el filtro tras tocarlo: llama a la función con leads buenos y malos y comprueba que solo pasan los buenos.
 - **Empleo** (`/careers/`): formulario aparte (`src/careers.js`, solo se carga en esa página) que envía a `/api/careers`
   (`worker/careers.js`). Valida en el servidor, descarta el spam igual que el de clientes y reenvía la candidatura por
-  correo con Resend a `CAREERS_TO` (si existe) o `LEAD_TO`, con el currículum en PDF adjunto (opcional, máx. 3 MB).
+  correo con Resend a `CAREERS_TO` (si existe) o `LEAD_TO`, con el currículum en PDF adjunto (opcional, máx. 1 MB por el límite de CPU del plan gratuito de Workers). El asunto empieza por
+  `[NexClima Careers]`; el evento de Analytics solo se envía si el servidor responde `accepted: true` (correo aceptado).
   No se guarda nada en la web, no va a Google Analytics (solo el evento `careers_application`, sin datos) y los logs no
   llevan datos del candidato. No publiques vacantes, sueldos ni beneficios ni añadas `JobPosting` sin una oferta real.
 
