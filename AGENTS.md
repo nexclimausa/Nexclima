@@ -62,6 +62,11 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 - **No relajes el filtro sin motivo** (antes, el 90 % de los leads del formulario eran spam). Si se cambian las listas
   de problemas o ciudades, se cambian en `src/data.mjs` y el filtro las usa solas.
 - Para probar el filtro tras tocarlo: llama a la función con leads buenos y malos y comprueba que solo pasan los buenos.
+- **Empleo** (`/careers/`): formulario aparte (`src/careers.js`, solo se carga en esa página) que envía a `/api/careers`
+  (`worker/careers.js`). Valida en el servidor, descarta el spam igual que el de clientes y reenvía la candidatura por
+  correo con Resend a `CAREERS_TO` (si existe) o `LEAD_TO`, con el currículum en PDF adjunto (opcional, máx. 3 MB).
+  No se guarda nada en la web, no va a Google Analytics (solo el evento `careers_application`, sin datos) y los logs no
+  llevan datos del candidato. No publiques vacantes, sueldos ni beneficios ni añadas `JobPosting` sin una oferta real.
 
 ## Google Analytics y cookies
 - `ga4` en `src/data.mjs` (ID `G-…`). Vacío = no se carga nada de Google ni sale aviso. Con ID, `src/app.js` muestra un
