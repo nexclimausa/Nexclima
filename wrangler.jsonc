@@ -3,6 +3,10 @@
   "name": "nexclima",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  // Sin dirección workers.dev en producción: evita una copia duplicada e indexable de la web. Debe estar aquí:
+  // si solo se desactiva en el panel, cada `wrangler deploy` la vuelve a activar. Las vistas previas siguen activas.
+  "workers_dev": false,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

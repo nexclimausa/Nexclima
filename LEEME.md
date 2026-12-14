@@ -61,7 +61,7 @@ Desde el 29-11-2026 la web está publicada en https://nexclima.us (Cloudflare). 
 indexable. Las demás ramas y vistas previas salen con `robots.txt` «Disallow: /», cabecera
 `X-Robots-Tag: noindex, nofollow` y `<meta name="robots" content="noindex,nofollow">`. Si alguna vez hiciera falta
 ocultar también `main` a Google, pon la variable de build `SITE_LIVE=0` en Cloudflare y vuelve a publicar.
-La dirección workers.dev debe estar desactivada (Settings → Domains & Routes) para no tener la web duplicada.
+La dirección workers.dev de producción está desactivada en `wrangler.jsonc` (`"workers_dev": false`); no basta con desactivarla en el panel, porque cada despliegue aplica el valor del archivo. Las vistas previas de los PR siguen activas (`"preview_urls": true`).
 
 ## Decoración de temporada
 `season` en `src/data.mjs`: con `'christmas'` se ven luces navideñas colgando bajo el menú (se ocultan al bajar por
