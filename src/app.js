@@ -15,6 +15,42 @@ function track(name, params = {}) {
   if (typeof window.gtag === 'function') window.gtag('event', name, params);
 }
 
+// ---------- Reserva online completada (Housecall Pro → /booking-confirmation/) ----------
+// Housecall Pro, tras una reserva correcta, avisa a la página con postMessage { type: 'hcp:redirect', url } desde su
+// ventana de reserva y su script lleva al cliente a esa URL. Aquí solo se guarda una marca (la hora, sin datos) si el
+// aviso viene de verdad de esa ventana y apunta a nuestra confirmación. Visitar la confirmación sin marca no cuenta.
+const BOOKED = 'nx-booking';
+const BOOKED_MAX_MS = 30 * 60 * 1000;
+const HCP_ORIGIN = 'https://book.housecallpro.com';
+const onConfirm = !!d.querySelector('[data-booking-confirmation]');
+// booking_completed espera a que GA4 esté cargado (con permiso) para ir después de su configuración.
+let gaOn = false;
+const gaQueue = [];
+const sendGa = (name, params) => { if (gaOn) window.gtag('event', name, params); else gaQueue.push([name, params]); };
+
+addEventListener('message', (e) => {
+  if (e.origin !== HCP_ORIGIN) return;
+  const f = d.querySelector('iframe.hcp-iframe');
+  if (!f || !e.source || e.source !== f.contentWindow) return;
+  const m = e.data;
+  if (!m || typeof m !== 'object' || m.type !== 'hcp:redirect' || typeof m.url !== 'string') return;
+  let u;
+  try { u = new URL(m.url); } catch { return; }
+  if (u.origin !== location.origin || !/^\/booking-confirmation\/?$/.test(u.pathname)) return;
+  try { sessionStorage.setItem(BOOKED, String(Date.now())); } catch { /* sin almacenamiento: no se mide */ }
+});
+
+if (onConfirm) {
+  // Fuera parámetros y fragmento antes de que GA4 lea la URL (page_view incluido): Housecall Pro podría añadir datos.
+  if (location.search || location.hash) history.replaceState(null, '', location.pathname);
+  let t = null;
+  try { t = sessionStorage.getItem(BOOKED); sessionStorage.removeItem(BOOKED); } catch { /* sin almacenamiento */ }
+  const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  const age = Date.now() - Number(t);
+  // Una vez por reserva: la marca se gasta aquí; recargar o volver atrás no la tiene y tampoco son «navigate».
+  if (t && (!nav || nav.type === 'navigate') && age >= 0 && age < BOOKED_MAX_MS) sendGa('booking_completed', { booking_method: 'hcp_widget' });
+}
+
 // ---------- Ofertas con fecha de fin ----------
 // El build ya genera el precio normal cuando la oferta ha terminado. Esto solo cubre el tiempo hasta el siguiente
 // build: si la página es anterior al fin, cambia el texto al precio normal (data-regular) o quita el aviso.
@@ -88,7 +124,11 @@ if (window.GA4) {
     s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(window.GA4)}`;
     d.head.appendChild(s);
     window.gtag('js', new Date());
-    window.gtag('config', window.GA4);
+    // En la confirmación de reserva, GA4 recibe solo la ruta y el origen de la página anterior: ningún parámetro.
+    if (onConfirm) window.gtag('config', window.GA4, { page_location: location.origin + location.pathname, page_referrer: d.referrer ? new URL(d.referrer).origin + '/' : '' });
+    else window.gtag('config', window.GA4);
+    gaOn = true;
+    gaQueue.splice(0).forEach(([n, p]) => window.gtag('event', n, p));
   };
   let bar = null;
   const ask = () => {
