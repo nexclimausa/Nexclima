@@ -235,7 +235,8 @@ const faqLd = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({
 const navItems = [['AC Repair', services[0].slug], ['Heating', services[1].slug], ['Maintenance', services[2].slug], ['Replacement', services[3].slug], ['Service Areas', 'service-areas'], ['Careers', 'careers']];
 const navLink = (n, s, slug) => `<a href="${url(s)}"${s === slug ? ' aria-current="page"' : ''}>${n}</a>`;
 const animBoot = `<script>(function(d){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('anim');setTimeout(function(){if(!window.__m)d.classList.remove('anim')},2500)}})(document.documentElement)</script>`;
-function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, heroImg = '', mainEntity = '' }) {
+// bookCta: false quita el botón «Book service» de la cabecera (solo en la confirmación de reserva, para no reservar dos veces).
+function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true, bookCta = true, heroImg = '', mainEntity = '' }) {
   const canonical = abs(slug);
   const graph = { '@context': 'https://schema.org', '@graph': [business, website, { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#business` }, ...(mainEntity ? { mainEntity: { '@id': mainEntity } } : {}) }, ...ld] };
   // Google Analytics 4 solo con permiso: aquí solo se deja el ID y una cola vacía. src/app.js muestra el aviso de cookies
@@ -271,7 +272,7 @@ ${ga}
 <header class="site-head"><div class="wrap">
   <a class="logo" href="/" aria-label="NexClima home">${logoImg()}${xmas ? santaHat : ''}</a>
   <nav class="nav" id="nav" aria-label="Main">${navItems.map(([n, s]) => navLink(n, s, slug)).join('')}</nav>
-  <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header" aria-label="Call NexClima at ${site.phone}">${icon('phone', ' focusable="false"')}<span>${site.phone}</span></a>${book('Book service')}</div>
+  <div class="head-cta"><a class="head-phone" href="${site.phoneHref}" data-loc="header" aria-label="Call NexClima at ${site.phone}">${icon('phone', ' focusable="false"')}<span>${site.phone}</span></a>${bookCta ? book('Book service') : ''}</div>
   <button class="menu-btn" aria-controls="nav" aria-expanded="false" aria-label="Open menu">${icon('menu')}</button>
 </div></header>
 <main id="main">
@@ -623,6 +624,21 @@ add('thank-you', layout({
   body: `<section class="sec"><div class="wrap prose"><h1>Thanks, we got your request</h1><p>${esc(afterSend)} If it’s urgent, call <a href="${site.phoneHref}">${site.phone}</a>.</p><p><a class="btn btn-sun" href="/">Back to home</a></p></div></section>`,
 }), { sitemap: false });
 
+// ---------- Confirmación de reserva online (Housecall Pro) ----------
+// Destino del «Booking Redirect» configurado en Housecall Pro. Noindex (meta y X-Robots-Tag), fuera del sitemap y NO
+// bloqueada en robots.txt, para que Google pueda leer el noindex. Sin botones de reserva ni formularios. No dice que la
+// cita esté confirmada: el equipo llama para confirmarla. El evento booking_completed lo decide src/app.js.
+add('booking-confirmation', layout({
+  slug: 'booking-confirmation', title: 'Service request received | NexClima', desc: 'We received your online service request.', noindex: true, mbar: false, bookCta: false,
+  body: `<section class="sec" data-booking-confirmation><div class="wrap prose">
+  <h1>Thank you! Your service request has been received.</h1>
+  <p>Our team will contact you shortly to confirm your appointment details.</p>
+  <div lang="es"><p><strong>¡Gracias! Hemos recibido su solicitud de servicio.</strong></p>
+  <p>Nuestro equipo se comunicará con usted para confirmar los detalles de su cita.</p></div>
+  <p>Questions? Call <a href="${site.phoneHref}" data-loc="booking_confirmation">${site.phone}</a>.</p>
+  <p><a class="btn btn-sun" href="/">Return to Homepage</a></p></div></section>`,
+}), { sitemap: false });
+
 // ---------- Escribir ----------
 for (const p of pages) {
   const dir = p.slug ? join(out, p.slug) : out;
@@ -663,7 +679,7 @@ if (missingLastmod.length) console.warn(`AVISO: src/lastmod.json no está al dí
 writeFileSync(join(out, 'robots.txt'), staging
   ? 'User-agent: *\nDisallow: /\n'
   : `User-agent: *\nAllow: /\nDisallow: /thank-you/\n\nSitemap: ${site.url}/sitemap.xml\n`);
-writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n`);
+writeFileSync(join(out, '_headers'), `/*\n${staging ? '  X-Robots-Tag: noindex, nofollow\n' : ''}  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/app.js\n  Cache-Control: public, max-age=604800\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/og.jpg\n  Cache-Control: public, max-age=2592000\n${staging ? '' : '/booking-confirmation/\n  X-Robots-Tag: noindex\n'}/llms.txt\n  Content-Type: text/plain; charset=utf-8\n`);
 // URLs antiguas o cortas → página equivalente (301 directo, con y sin barra final para no encadenar redirecciones).
 const legacy = [['nashville', 'hvac-services-nashville-tn'], ['antioch', 'hvac-services-antioch-tn'], ['contact', 'contact-us'], ['services', 'hvac-services'], ['residential-hvac-services', 'hvac-services']];
 writeFileSync(join(out, '_redirects'), `${legacy.map(([from, to]) => `/${from}  /${to}/  301\n/${from}/  /${to}/  301\n`).join('')}/home/  /  301\n/wp-admin/*  /  301\n/wp-login.php  /  301\n/feed/  /  301\n/sitemap_index.xml  /sitemap.xml  301\n/page-sitemap.xml  /sitemap.xml  301\n/post-sitemap.xml  /sitemap.xml  301\n/index.html  /  301\n/favicon.ico  /favicon.png  301\n${pages.filter((p) => p.slug && p.slug !== '404').map((p) => `/${p.slug}  /${p.slug}/  301\n`).join('')}`);

@@ -51,6 +51,16 @@ Las vistas previas no reciben los secretos de producción ni la clave de Resend 
   «Reservar», teléfono y WhatsApp junto al formulario, y aviso del teléfono si el envío falla.
 - **Medición**: eventos `generate_lead`, `lead_form_start`, `booking_open`, `booking_fallback`, `phone_click`, `whatsapp_click` y `sms_click` (dataLayer /
   GA4), y guarda utm y gclid con cada lead.
+- **Reserva online completada** (`/booking-confirmation/`, destino del «Booking Redirect» de Housecall Pro): noindex
+  (meta y `X-Robots-Tag`), fuera del sitemap y sin botones de reserva. El evento `booking_completed`
+  (`booking_method: hcp_widget`) se envía una sola vez por reserva y solo si Housecall Pro avisó desde su ventana de
+  reserva (`hcp:redirect` desde `https://book.housecallpro.com`, hacia nuestra confirmación) en los 30 minutos
+  anteriores, en la misma pestaña. Una visita directa, recargar o volver atrás no cuentan; venir de
+  `book.housecallpro.com` tampoco cuenta por sí solo. Respeta el permiso de cookies: si el visitante acepta estando ya
+  en la confirmación, se envía entonces; si rechaza o se va sin elegir, no se envía. GA4 solo recibe la ruta, sin
+  parámetros. La fuente fiable de reservas sigue siendo Housecall Pro: GA4 se queda corto con cookies rechazadas.
+  Marcarlo como evento clave: GA4 → Admin → Data display → Key events → New key event → `booking_completed`.
+  Las reservas de prueba se hacen a nombre de «TEST NexClima» y se excluyen a mano de los indicadores.
 - **SEO local**: 8 páginas de ciudad con contenido propio, las 4 páginas de servicio reescritas (adiós al texto
   industrial y de fontanería), esquema HVACBusiness + FAQPage + Service + BreadcrumbList, un solo H1 por página,
   sitemap.xml, robots.txt, canonical e imagen para compartir de 1200×630.
