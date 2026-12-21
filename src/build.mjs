@@ -514,15 +514,14 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
 });
 
 // ---------- Nosotros ----------
-// «How we work» (WEB-01): franja con las 4 fotos auténticas a la misma altura y en su proporción natural (sin recorte:
-// el ancho de cada una es proporcional a su relación de aspecto, --ar) y 4 tarjetas numeradas con el texto completo.
-const ar = (n) => (IMG[n].ratio[0] / IMG[n].ratio[1]).toFixed(3);
-const howWeWorkBlock = () => `<section class="sec soft" aria-labelledby="how-we-work"><div class="wrap">
+// «How we work» (WEB-01): cuadrícula 2×2; cada tarjeta lleva su foto auténtica en un marco de altura fija con
+// object-fit: contain (la foto se ve entera, sin recorte) y los enlaces alineados abajo. Ductwork no tiene página propia.
+const howWeWorkBlock = () => `<section class="sec tight soft" aria-labelledby="how-we-work"><div class="wrap">
   <div class="sec-head" data-reveal><h2 id="how-we-work">How we work</h2><p>${esc(howWeWork.intro)}</p></div>
-  <div class="how-strip" data-reveal>${howWeWork.steps.map((st, i) => `<figure style="--ar:${ar(st.img)}">${pic(st.img, IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? '(max-width: 700px) 62vw, 480px' : '(max-width: 700px) 45vw, 220px')}<figcaption><b>${i + 1}</b> ${esc(st.h)}</figcaption></figure>`).join('')}</div>
-  <ol class="how-cards" data-stagger>${howWeWork.steps.map((st, i) => `<li class="how-card">
-    <h3><b aria-hidden="true">${i + 1}</b>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="how-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}
-  </li>`).join('')}</ol>
+  <ul class="how-cards" data-stagger>${howWeWork.steps.map((st) => `<li class="how-card">
+    <figure class="how-ph">${pic(st.img, IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? '(max-width: 800px) 92vw, 520px' : '(max-width: 800px) 45vw, 190px')}</figure>
+    <div class="how-body"><h3>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="how-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}</div>
+  </li>`).join('')}</ul>
 </div></section>`;
 add('about-us', layout({
   slug: 'about-us', heroImg: 'about-hero', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
@@ -530,7 +529,7 @@ add('about-us', layout({
   ld: [crumbsLd([['Home', ''], ['About us', 'about-us']])],
   body: `${hero({ img: 'about-hero', crumbs: '<a href="/">Home</a> / About us', h1: 'A local HVAC company for Middle Tennessee homes', lead: `NexClima was founded by ${site.founders.join(' and ')} with a simple idea: treat every home like our own and every homeowner like a neighbor.`, ticks: [`${site.homeownersServed} homeowners served`, 'Residential only', `Based on Murfreesboro Road in ${site.city}`] })}
   ${quoteBar()}
-  <section class="sec first"><div class="wrap story">
+  <section class="sec tight first"><div class="wrap story">
     <div class="story-intro prose" data-reveal><h2>Our story</h2>
     <p>${site.founders.join(' and ')} started NexClima to build the kind of HVAC company they would want to call themselves: one that picks up the phone, shows up on time, and explains what is wrong without pressure to buy more than you need.</p>
     <p>Today we focus entirely on homes in ${cityText}. We repair and maintain air conditioners, heat pumps and furnaces, and we help homeowners choose the right new system when the old one has had its day.</p>
@@ -544,7 +543,7 @@ add('about-us', layout({
     </ul>
   </div></section>
   ${howWeWorkBlock()}
-  <section class="sec"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
+  <section class="sec tight"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
   ${ctaBand()}`,
 }), { priority: '0.6' });
 
