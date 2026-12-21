@@ -263,7 +263,10 @@ export const cities = [
     drive: 'Our HVAC team is based right here in La Vergne',
     areas: ['Lake Forest', 'Waldron Road', 'Old Nashville Highway', 'Murfreesboro Road', 'Smyrna line'],
     intro: 'La Vergne is home base. Our HVAC team is based right here, so homeowners here get us the fastest of anywhere we work.',
-    local: 'Many La Vergne neighborhoods were built from the 1980s through the 2000s, which means a lot of original heat pumps and air handlers are now at or past the end of their life. We see plenty of failed capacitors and worn blower motors in summer, and heat pumps that struggle in the January cold snaps.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'La Vergne is where NexClima is based. We serve homes across the city, from neighborhoods off Murfreesboro Road and Waldron Road to newer developments toward the Smyrna line. We are a home-service company: we come to you.',
+    about: 'Newer systems benefit from regular preventive maintenance, while older equipment may need a fuller diagnosis to decide whether maintenance, repair or replacement makes the most sense. We judge each system by its actual condition, explain what we find and give you the price before any repair begins.',
     nearby: ['hvac-services-smyrna-tn', 'hvac-services-nashville-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-antioch-tn'],
   },
   {
@@ -274,8 +277,15 @@ export const cities = [
     zips: ['37167'],
     drive: 'About 10 minutes from our La Vergne base',
     areas: ['Downtown Smyrna', 'Lee Victory Parkway', 'Sam Ridley Parkway', 'Almaville Road', 'Rocky Fork'],
-    intro: 'Smyrna is right next door to our La Vergne base, so we are often at your house the same day you call.',
-    local: 'Smyrna has grown fast, with newer subdivisions along Sam Ridley and Almaville and older homes near downtown. Newer homes often have builder-grade systems that need their first major repair around year eight to twelve; older homes often need duct work along with the equipment.',
+    intro: 'Smyrna is right next door to our La Vergne base. We repair, maintain and replace heating and cooling systems for Smyrna homes.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'Homes in Smyrna range from established neighborhoods near downtown to newer developments, so a visit may involve a recently installed system or equipment that has been running for many years.',
+    extra: {
+      h: 'Maintenance before summer and winter',
+      p: ['A tune-up before the peak cooling and heating seasons lets us check filters, coils, airflow, electrical components and operation while the system still works. For older equipment, we assess its actual condition and explain whether maintenance, repair or replacement is the practical option.'],
+      links: [['Tune-ups and maintenance', 'tune-ups-maintenance']],
+    },
     nearby: ['hvac-services-la-vergne-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-nashville-tn'],
   },
   {
@@ -287,7 +297,17 @@ export const cities = [
     drive: 'About 20 minutes from our La Vergne base',
     areas: ['Blackman', 'Siegel', 'Indian Hills', 'Downtown & MTSU area', 'Gateway'],
     intro: 'From Blackman to the MTSU area, we repair and maintain heating and cooling systems for Murfreesboro homeowners and landlords.',
-    local: 'Murfreesboro mixes historic homes near the square, rental houses around MTSU and large newer neighborhoods out toward Blackman and Siegel. Rentals in particular benefit from yearly tune-ups: a clogged filter or drain line left too long is the most common cause of a summer no-cool call.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'From established homes near downtown to newer neighborhoods toward Blackman and Siegel, Murfreesboro homes have a wide range of systems and ages. We base our recommendations on each system’s actual condition, not its age alone.',
+    extra: {
+      h: 'Repairs and rental homes in Murfreesboro',
+      p: [
+        'Our work in Murfreesboro has included compressor and blower motor replacements, diagnostic visits and seasonal tune-ups. When a major part like a compressor fails, we confirm the cause and explain whether the repair is worth it on that system before you decide.',
+        'We also service rental homes here. We coordinate with owners and property managers, document what we find and send the estimate to the person who approves the work before any repair begins.',
+      ],
+      links: [['AC repair', 'air-conditioning-services-in-middle-tennessee'], ['Tune-ups and maintenance', 'tune-ups-maintenance']],
+    },
     nearby: ['hvac-services-smyrna-tn', 'hvac-services-la-vergne-tn', 'hvac-services-lebanon-tn'],
   },
   {
@@ -299,7 +319,14 @@ export const cities = [
     drive: 'About 15–25 minutes from our La Vergne base',
     areas: ['Antioch', 'Cane Ridge', 'Donelson', 'Hermitage', 'Crieve Hall'],
     intro: 'We serve Nashville homeowners from Antioch and Cane Ridge to Donelson and Hermitage, a short drive up I-24 from La Vergne.',
-    local: 'Nashville’s humid summers and high pollen counts are hard on HVAC systems and on the people living with them. A system that is oversized, has a dirty coil or leaky ducts will leave the house clammy even when the thermostat is satisfied. We look at humidity and airflow, not just temperature.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'Nashville’s humid summers are hard on HVAC systems and on the people living with them. A system that is oversized, has a dirty coil or leaky ducts will leave the house clammy even when the thermostat is satisfied. We look at humidity and airflow, not just temperature.',
+    extra: {
+      h: 'Repair or replace? What we see in Nashville',
+      p: ['Much of our Nashville work has been diagnosis and repair: compressor replacements, condenser fan motors, chemical coil cleaning and duct repairs. An older system does not automatically need replacing. We find the cause, explain the options with prices and, if another company has recommended a new system, we offer a free second opinion on that quote.'],
+      links: [['Free second opinion', 'specials'], ['AC repair', 'air-conditioning-services-in-middle-tennessee']],
+    },
     nearby: ['hvac-services-la-vergne-tn', 'hvac-services-brentwood-tn', 'hvac-services-mt-juliet-tn'],
   },
   {
@@ -309,8 +336,15 @@ export const cities = [
     zips: ['37027'],
     drive: 'About 25 minutes from our La Vergne base',
     areas: ['Maryland Farms', 'Concord Road', 'Crockett Road', 'Raintree', 'Brentwood Hills'],
-    intro: 'Brentwood homes are larger than average, and many have two or three systems. We service, repair and replace each of them.',
-    local: 'Many Brentwood homes run separate systems for the main floor, the upstairs and the bonus room, often with zoning. When one zone won’t keep up, the cause can be the equipment, a damper or the ducts. We check the whole setup so you don’t replace a unit that wasn’t the problem.',
+    intro: 'Many Brentwood homes rely on more than one heating and cooling system. We service, repair and replace each of them.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'From large single-family and multi-story homes to townhomes, many Brentwood homes rely on more than one system. We evaluate each system on its own while considering comfort across the whole house: equipment condition, airflow and temperature differences between floors.',
+    extra: {
+      h: 'From diagnosis to replacement in Brentwood',
+      p: ['In Brentwood we have taken a system from a diagnostic visit through to a full replacement. When repair no longer makes sense, we explain why, size the replacement to the home and verify operation before we finish. We protect work areas and keep you informed at each step.'],
+      links: [['System replacement', 'system-replacement']],
+    },
     nearby: ['hvac-services-franklin-tn', 'hvac-services-nashville-tn', 'hvac-services-la-vergne-tn'],
   },
   {
@@ -321,7 +355,18 @@ export const cities = [
     drive: 'About 30 minutes from our La Vergne base',
     areas: ['Downtown Franklin', 'Cool Springs', 'Westhaven', 'Fieldstone Farms', 'Berry Farms'],
     intro: 'From historic homes downtown to newer neighborhoods in Westhaven and Berry Farms, we keep Franklin homes comfortable year-round.',
-    local: 'Franklin’s older homes often have systems squeezed into crawl spaces and attics never meant for modern equipment, while newer homes tend to have high-efficiency heat pumps that need correct setup to deliver the savings they promise. Both reward a technician who takes time to look before quoting.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'From historic homes near downtown to newer custom-built homes, comfort in Franklin depends on proper installation, regular maintenance and attention to how the system actually performs.',
+    extra: {
+      h: 'System replacement and repair in Franklin',
+      img: 'local-franklin',
+      p: [
+        'We have replaced residential HVAC systems in Franklin and handled heating repairs and diagnostic visits here. The photo shows a new gas furnace we installed in a Franklin attic.',
+        'A replacement has to fit the existing ductwork, connections and the manufacturer’s requirements. We protect the work area, explain the options first and verify operation before we call the job done.',
+      ],
+      links: [['System replacement', 'system-replacement'], ['Heating repair', 'residential-heating-services']],
+    },
     nearby: ['hvac-services-brentwood-tn', 'hvac-services-nashville-tn', 'hvac-services-smyrna-tn'],
   },
   {
@@ -332,7 +377,17 @@ export const cities = [
     drive: 'About 25 minutes from our La Vergne base',
     areas: ['Providence', 'Del Webb Lake Providence', 'Willoughby Station', 'Nonaville Road', 'Gladeville'],
     intro: 'Mt. Juliet keeps growing, and so do the heating and cooling needs of its homes. We serve the whole city, from Providence to Gladeville.',
-    local: 'A large share of Mt. Juliet homes were built in the last twenty years, so many systems are reaching the age where the first big repairs show up. Near Old Hickory Lake, extra humidity makes clean coils and a clear drain line especially important.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'From established single-family homes to newer developments, Mt. Juliet homes have a range of heating and cooling needs. We maintain, repair and replace systems based on their actual condition.',
+    extra: {
+      h: 'Furnace repairs and rental properties in Mt. Juliet',
+      p: [
+        'Our Mt. Juliet work has included gas furnace repairs, such as inducer motor and control board replacements, along with preventive maintenance and diagnostic visits.',
+        'We also service rental properties here, working with owners and property managers. We document equipment condition, explain what we find and get approval before proceeding with any repair. Assistance is available in English and Spanish.',
+      ],
+      links: [['Heating repair', 'residential-heating-services']],
+    },
     nearby: ['hvac-services-lebanon-tn', 'hvac-services-nashville-tn', 'hvac-services-la-vergne-tn'],
   },
   {
@@ -343,14 +398,25 @@ export const cities = [
     drive: 'About 35 minutes from our La Vergne base',
     areas: ['Downtown Lebanon', 'Cumberland University area', 'Hickory Ridge', 'Five Oaks', 'South Hartmann'],
     intro: 'We bring residential heating and cooling service to Lebanon homeowners, from the historic square to the newer neighborhoods off South Hartmann.',
-    local: 'Lebanon has older homes near the square and the university, and plenty of newer construction toward I-40. Older houses often need a look at the ductwork and insulation along with the equipment; on newer ones, regular maintenance keeps the warranty and the efficiency intact.',
+    // WEB-02 (21-12-2026): «local», «about» y «extra» basados en trabajos registrados en Housecall Pro y en la experiencia
+    // confirmada por NexClima. Sin cifras, fechas ni datos de clientes.
+    local: 'Lebanon’s residential community includes established homes near the square and newer construction toward I-40. We provide residential maintenance, repair and replacement based on each system’s actual condition.',
+    extra: {
+      h: 'Preventive maintenance and clear approvals',
+      img: 'local-lebanon',
+      p: [
+        'Much of our Lebanon work has been preventive maintenance and service visits. The photo shows one of our technicians working on a gas furnace and its zoning control during a visit in Lebanon.',
+        'On every visit we document what we find and send a digital estimate, so the homeowner or property manager can review and approve it before work begins.',
+      ],
+      links: [['Tune-ups and maintenance', 'tune-ups-maintenance']],
+    },
     nearby: ['hvac-services-mt-juliet-tn', 'hvac-services-murfreesboro-tn', 'hvac-services-nashville-tn'],
   },
   {
     // Añadida el 30-11-2026: NexClima confirma que Antioch es zona activa de servicio (se omitió en el sitio nuevo).
     // Antioch es una comunidad de Nashville (Davidson County), no una ciudad: NexClima no tiene oficina allí.
     slug: 'hvac-services-antioch-tn',
-    es: { h: 'Reparación de aire acondicionado y calefacción en Antioch', p: 'Antioch queda muy cerca de La Vergne, donde tiene su base nuestro equipo, por Murfreesboro Pike o la I-24. Llámenos y hable en español: reparamos, damos mantenimiento y reemplazamos aires acondicionados, bombas de calor y hornos (furnaces) en casas de Antioch. La visita de diagnóstico cuesta $99 y no se cobra si hacemos la reparación.' }, // bloque en español (lang="es")
+    es: { h: 'Reparación de aire acondicionado y calefacción en Antioch', p: 'Antioch queda muy cerca de La Vergne, donde tiene su base nuestro equipo, por Murfreesboro Pike o la I-24. Llámenos y hable en español: reparamos, damos mantenimiento y reemplazamos aires acondicionados, bombas de calor y hornos (furnaces) en casas de Antioch. El diagnóstico cuesta $99: si aprueba la reparación recomendada y NexClima la realiza, no hay un cargo adicional por diagnóstico, y lo que ya haya pagado por el diagnóstico se aplica al precio total de la reparación.' }, // bloque en español (lang="es")
     name: 'Antioch',
     partOf: 'Nashville',
     county: 'Davidson County',
@@ -361,7 +427,12 @@ export const cities = [
     meta: 'Residential AC repair, heating repair, tune-ups and HVAC replacement in Antioch, TN. $99 diagnostic. Call NexClima at (615) 669-9287.',
     intro: 'Antioch is part of Nashville, in southeast Davidson County, right next door to La Vergne. Our La Vergne-based HVAC team repairs, maintains and replaces heating and cooling systems for Antioch homes.',
     local: 'Antioch homes range from established subdivisions to townhomes, condos and newer construction toward Cane Ridge, and most of them depend on a central air conditioner or a heat pump through humid Nashville summers and cold January snaps. Whether you need AC repair, heating repair, a furnace or heat pump fixed, a seasonal tune-up or a new system, it’s the same local team that answers the phone.',
-    about: 'Every visit starts with a diagnosis. The technician tests the system, shows you what failed and gives you the price before any work starts. The diagnostic visit is $99, and it’s waived if you go ahead with the repair.',
+    about: 'Every visit starts with a diagnosis. The technician tests the system, shows you what failed and gives you the price before any work starts.',
+    // WEB-02: experiencia con viviendas de alquiler confirmada por NexClima (21-12-2026).
+    extra: {
+      h: 'When the owner isn’t the one at home',
+      p: ['We service rental homes in Antioch as well as owner-occupied homes. HVAC service in a rental often involves tenants, owners and property managers, so we document what we find, explain the cause and send the estimate to the person who approves the work before any repair begins. Assistance is available in English and Spanish.'],
+    },
     problems: [
       'AC running, but blowing warm air',
       'Heat pump iced over or stuck in defrost',
@@ -378,7 +449,7 @@ export const cities = [
     },
     faq: [
       ['Does NexClima provide AC repair in Antioch, TN?', 'Yes. Antioch is one of the areas our La Vergne-based HVAC team serves. We repair central air conditioners and heat pumps of every major brand, including systems that run but blow warm air, freeze up, leak water or won’t start.'],
-      ['How much does an HVAC diagnostic visit cost in Antioch?', 'The diagnostic visit is $99, the same as everywhere we work. If you go ahead with the repair, you only pay for the repair: the $99 is waived. You get the price before any work starts.'],
+      ['How much does an HVAC diagnostic visit cost in Antioch?', 'Our diagnostic service fee is $99, the same as everywhere we work. When you approve the recommended repair and NexClima completes it, there is no additional diagnostic charge. Any diagnostic fee already paid is applied toward the quoted total repair price. You get the price before any work starts.'],
       ['Do you offer same-day HVAC repair in Antioch?', 'Same-day service is available, depending on that day’s schedule. Call (615) 669-9287 and we’ll give you the earliest time we have.'],
       ['Do you repair furnaces and heat pumps in Antioch?', 'Yes. We repair heat pumps, gas furnaces and electric furnaces, from defrost and refrigerant problems to ignitors, flame sensors, heat strips and thermostats.'],
       ['How often should I schedule HVAC maintenance in Antioch?', 'Twice a year: the cooling side in spring and the heating side in fall. If your home has a heat pump, which runs all year, both visits matter.'],
