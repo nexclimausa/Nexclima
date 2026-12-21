@@ -88,6 +88,12 @@ const IMG = {
   'svc-heating': { file: 'home-heating-family-winter-tennessee', w: [640, 1024, 1376], ratio: [1376, 668], card: true, alt: 'Family staying warm in their living room while snow falls outside', pos: '55% 50%' },
   'svc-maintenance': { file: 'hvac-tune-up-air-filter-change', w: [640, 1024, 1326], ratio: [1326, 768], card: true, alt: 'HVAC technician replacing a return air filter during a home tune-up', pos: '45% 40%' },
   'svc-replacement': { file: 'new-heat-pump-system-replacement', w: [640, 1024, 1376], ratio: [1376, 668], card: true, alt: 'New heat pump installed beside a home after a winter snowfall', pos: '50% 60%' },
+  // WEB-03C-1: fotos auténticas solo para las tarjetas de servicios (recorte 4:3 «card», 320/480/800). Los heroes siguen
+  // usando las claves svc-*, así que las páginas de servicio, Antioch y Specials no cambian.
+  'card-ac': { file: 'packaged-ac-unit-repair-diagnosis', card: true, alt: 'Packaged AC unit opened for diagnosis, with a clamp meter and manifold gauges connected' },
+  'card-heating': { file: 'gas-furnace-repair-burners-inducer', card: true, alt: 'Inside a gas furnace during a repair, showing the inducer motor, gas valve and burners' },
+  'card-maintenance': { file: 'hvac-maintenance-return-filter-inspection', card: true, alt: 'Technician pointing to a dusty return air filter during a maintenance visit' },
+  'card-replacement': { file: 'new-packaged-hvac-unit-installed', card: true, alt: 'Newly installed packaged HVAC unit beside a home' },
   // Fotos auténticas de NexClima (WEB-01, inventario V3.2). Derivados WebP sin recorte, con su proporción natural.
   // No pasan por src/images.mjs: se generaron aparte (orientación EXIF, redimensionado sin ampliar, solo fecha y cámara).
   team: { file: 'nexclima-technician-packaged-ac-unit', w: [480, 720, 960], ratio: [960, 1280], alt: 'NexClima technician standing beside a packaged outdoor AC unit with manifold gauges connected', pos: '50% 28%' },
@@ -132,6 +138,8 @@ const cardPic = (n, sizes, alt = IMG[n].alt) => IMG[n].card
   ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-320.webp 320w, /img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(alt)}" loading="lazy" decoding="async">`
   : pic(n, sizes, '', alt);
 const svcImg = { [services[0].slug]: 'svc-ac', [services[1].slug]: 'svc-heating', [services[2].slug]: 'svc-maintenance', [services[3].slug]: 'svc-replacement' };
+// WEB-03C-1: imagen de las tarjetas, separada de la del hero (svcImg).
+const cardImg = { [services[0].slug]: 'card-ac', [services[1].slug]: 'card-heating', [services[2].slug]: 'card-maintenance', [services[3].slug]: 'card-replacement' };
 
 // ---------- Iconos (SVG en línea, sin peticiones) ----------
 const I = {
@@ -347,7 +355,7 @@ const telText = (html, loc) => html.split(esc(site.phone)).join(tel(loc));
 
 const head = (h2, p = '', extra = '') => `<div class="sec-head" data-reveal><h2>${h2}</h2>${p ? `<p>${p}</p>` : ''}${extra}</div>`;
 
-const serviceCards = (list = services, h = 'h3', notes = {}, alts = {}) => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(svcImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px', alts[svcImg[s.slug]])}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(notes[s.slug] || s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
+const serviceCards = (list = services, h = 'h3', notes = {}, alts = {}) => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(cardImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px', alts[cardImg[s.slug]])}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(notes[s.slug] || s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
 
 const reviewGrid = (list = reviews) => `<div class="grid g2" data-stagger>${list.map((r) => `<figure class="review"><b class="st" aria-label="5 out of 5 stars">★★★★★</b><blockquote><p>“${esc(r.text)}”</p></blockquote><figcaption>${esc(r.name)}<span>Google review · ${esc(r.tag)}</span></figcaption></figure>`).join('')}</div>`;
 
