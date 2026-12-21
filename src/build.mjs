@@ -98,7 +98,7 @@ const IMG = {
   'work-diag': { file: 'hvac-diagnostic-gauges-clamp-meter', w: [320, 480, 640], ratio: [640, 1137], alt: 'Manifold gauges and a clamp meter connected to an outdoor AC unit, with a refrigerant cylinder on a scale' },
   'work-install': { file: 'gas-furnace-installation-attic', w: [320, 480, 640], ratio: [640, 1137], alt: 'Gas furnace being installed in an attic, connected to the supply plenum and vent pipe' },
   'work-duct': { file: 'insulated-flex-duct-roof-trusses', w: [480, 720, 960], ratio: [960, 720], alt: 'Insulated flexible ducts run between roof trusses in a home under construction' },
-  'work-maint': { file: 'hvac-maintenance-return-filter-check', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
+  'work-maint': { file: 'hvac-maintenance-return-filter-check-v2', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
 };
 // Textos alternativos honestos para imágenes generadas o editadas con IA, solo en las páginas autorizadas (WEB-01):
 // no deben presentarse como fotos reales del equipo. El resto de páginas conserva su alt hasta otra revisión.
