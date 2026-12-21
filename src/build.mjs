@@ -533,7 +533,8 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
   add(c.slug, layout({
     slug: c.slug, heroImg: img, title: `HVAC Repair & AC Service in ${c.name}, TN | NexClima`,
     desc: c.meta || `Residential AC repair, heating repair, tune-ups and HVAC replacement in ${c.name}, TN (${c.zips.join(', ')}). Local team. Call ${site.phone}.`,
-    body, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq), {
+    // WEB-02: contenedor «loc» para que el espaciado compacto (styles.css) solo afecte a las páginas locales.
+    body: `<div class="loc">${body}</div>`, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq), {
       // Service de la zona: solo esta localidad; el HVACBusiness (#business) sigue siendo uno para todo el sitio.
       '@type': 'Service', '@id': serviceId(c.slug), name: `Residential HVAC Services in ${c.name}, TN`,
       description: `Residential AC repair, heating repair, tune-ups and HVAC system replacement for homes in ${c.name}, TN${c.partOf ? ` (part of ${c.partOf}, ${c.county})` : ''}. ${c.intro}`,
