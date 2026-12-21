@@ -270,27 +270,44 @@
   .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px }
   .facts li { display: flex; gap: 12px }
   .facts svg { width: 22px; height: 22px; color: var(--ice); flex: none; margin-top: 3px }
-  /* About › How we work (WEB-01): fotos auténticas en su proporción natural, sin recorte (height: auto). */
-  .work { display: grid; gap: 64px }
-  .work-row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center }
-  .work-row.wide { grid-template-columns: minmax(0, 1fr) 420px }
-  .work-row:nth-child(even) { grid-template-columns: 300px minmax(0, 1fr) }
-  .work-row.wide:nth-child(even) { grid-template-columns: 420px minmax(0, 1fr) }
-  .work-row:nth-child(even) .work-fig { order: -1 }
-  .work-copy { max-width: 640px }
-  .work-copy p { color: #33414f }
-  .work-note { border-left: 4px solid var(--sun); background: var(--soft); padding: 14px 18px; border-radius: 0 10px 10px 0; color: var(--ink) }
-  .work-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-weight: 600 }
-  .work-links i { font-style: normal }
-  .work-fig { margin: 0; border-radius: var(--r); overflow: hidden; background: #dfe7ee; box-shadow: 0 24px 48px -28px rgba(13,34,56,.45) }
-  .work-fig img { display: block; width: 100%; height: auto }
-  .story-fig { max-width: 300px; margin-top: 28px }
-  @media (max-width: 800px) {
-    .work { gap: 48px }
-    .work-row, .work-row.wide, .work-row:nth-child(even), .work-row.wide:nth-child(even) { grid-template-columns: 1fr; gap: 22px }
-    .work-row .work-fig, .work-row:nth-child(even) .work-fig { order: 0; max-width: 300px }
-    .work-row.wide .work-fig { max-width: 520px }
+  /* About › Our story (WEB-01): texto y valores a la izquierda, foto auténtica a la derecha ocupando las dos filas. */
+  /* Filas vacías arriba y abajo (1fr): si la foto es más alta que el texto, el texto queda centrado y sin hueco en medio. */
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: 1fr auto auto 1fr; grid-template-areas: ". photo" "intro photo" "facts photo" ". photo"; column-gap: 64px; align-items: start }
+  .story-intro { grid-area: intro; max-width: none; margin-bottom: 26px }
+  .story-intro p:last-child { margin-bottom: 0 }
+  .story-photo { grid-area: photo; align-self: center; margin: 0 }
+  .story-photo img, .how-strip img { display: block; width: 100%; height: auto; border-radius: var(--r); background: #dfe7ee }
+  .story-photo img { box-shadow: 0 24px 48px -28px rgba(13,34,56,.45) }
+  .story-photo figcaption { margin-top: 10px; font-size: .9rem; color: var(--muted); text-align: center }
+  .story-facts { grid-area: facts; grid-template-columns: 1fr 1fr; gap: 12px }
+  .story-facts li { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; line-height: 1.5 }
+  @media (max-width: 900px) {
+    .story { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "intro" "photo" "facts"; row-gap: 28px }
+    .story-intro { margin-bottom: 0 }
+    .story-photo { justify-self: center; width: min(280px, 100%) }
   }
+  @media (max-width: 560px) { .story-facts { grid-template-columns: 1fr } .story-facts li { padding: 14px 16px } }
+  /* About › How we work (WEB-01): fotos a la misma altura sin recorte (ancho proporcional a --ar) y tarjetas 2×2. */
+  .how-strip { display: flex; gap: 14px; margin-bottom: 28px }
+  .how-strip figure { flex: var(--ar) 1 0; min-width: 0; margin: 0 }
+  .how-strip figcaption { margin-top: 10px; font-size: .9rem; font-weight: 600; color: var(--navy); display: flex; gap: 8px; align-items: baseline }
+  .how-strip figcaption b, .how-card h3 b { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--sun); color: #1b1300; font-size: .8rem; font-weight: 800 }
+  /* Fila 1: dos tarjetas iguales. Fila 2: «Ductwork» (texto corto) más estrecha que «Seasonal maintenance» para igualar alturas. */
+  .how-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px }
+  .how-card { grid-column: span 3 }
+  .how-card:nth-child(3) { grid-column: span 2 }
+  .how-card:nth-child(4) { grid-column: span 4 }
+  .how-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 24px 26px }
+  .how-card h3 { display: flex; gap: 10px; align-items: center; margin-bottom: 12px }
+  .how-card h3 b { width: 30px; height: 30px; font-size: .9rem }
+  .how-card p { color: #33414f; margin: 0 0 12px }
+  .how-card p:last-child { margin-bottom: 0 }
+  .how-note { border-left: 4px solid var(--sun); background: var(--soft); padding: 12px 16px; border-radius: 0 10px 10px 0; color: var(--ink) !important }
+  .how-links { display: flex; flex-wrap: wrap; gap: 6px 22px; font-weight: 600 }
+  .how-links i { font-style: normal }
+  @media (max-width: 800px) { .how-cards { grid-template-columns: 1fr } .how-card, .how-card:nth-child(n) { grid-column: auto; padding: 20px } }
+  /* Móvil: dos filas de fotos (misma altura dentro de cada fila) en vez de una franja demasiado baja. */
+  @media (max-width: 700px) { .how-strip { flex-wrap: wrap; gap: 12px 10px } .how-strip figure { flex-basis: calc(var(--ar) * 160px) } .how-strip figcaption { font-size: .82rem } }
   .tel { white-space: nowrap }
   .on-dark .tel { color: #fff; font-weight: 600 }
   @media (min-width: 701px) { .city-intro { padding-bottom: 48px } .city-intro + .sec { padding-top: 64px } }

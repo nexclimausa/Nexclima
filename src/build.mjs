@@ -91,17 +91,19 @@ const IMG = {
   // Fotos auténticas de NexClima (WEB-01, inventario V3.2). Derivados WebP sin recorte, con su proporción natural.
   // No pasan por src/images.mjs: se generaron aparte (orientación EXIF, redimensionado sin ampliar, solo fecha y cámara).
   team: { file: 'nexclima-technician-packaged-ac-unit', w: [480, 720, 960], ratio: [960, 1280], alt: 'NexClima technician standing beside a packaged outdoor AC unit with manifold gauges connected', pos: '50% 28%' },
-  story: { file: 'nexclima-technician-air-handler-closet', w: [320, 640, 960], ratio: [960, 1705], alt: 'NexClima technician, seen from behind, working on an indoor air handler in a utility closet' },
-  'work-diag': { file: 'hvac-diagnostic-gauges-clamp-meter', w: [320, 640, 960], ratio: [960, 1705], alt: 'Manifold gauges and a clamp meter connected to an outdoor AC unit, with a refrigerant cylinder on a scale' },
-  'work-install': { file: 'gas-furnace-installation-attic', w: [320, 640, 960], ratio: [960, 1705], alt: 'Gas furnace being installed in an attic, connected to the supply plenum and vent pipe' },
-  'work-duct': { file: 'insulated-flex-duct-roof-trusses', w: [480, 840, 1280], ratio: [1280, 960], alt: 'Insulated flexible ducts run between roof trusses in a home under construction' },
-  'work-maint': { file: 'hvac-maintenance-return-filter-check', w: [320, 640, 960], ratio: [960, 1705], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
+  // Fondo del hero de About us: el mismo original, sin edición IA. «hsizes»: en móvil la capa oscura tapa casi toda la foto,
+  // así que basta con menos resolución (lo usan el <img> del hero y el preload).
+  'about-hero': { file: 'nexclima-technician-packaged-ac-unit-hero', w: [760, 1024, 1440], ratio: [1440, 1920], alt: 'NexClima technician standing beside a packaged outdoor AC unit with manifold gauges connected', pos: '85% 18%', hsizes: '(max-width: 900px) 60vw, 100vw' },
+  story: { file: 'nexclima-co-founder-air-handler-closet', w: [400, 680, 960], ratio: [960, 1586], alt: 'NexClima co-founder Willmer Vasquez working on an indoor air handler in a utility closet' },
+  'work-diag': { file: 'hvac-diagnostic-gauges-clamp-meter', w: [320, 480, 640], ratio: [640, 1137], alt: 'Manifold gauges and a clamp meter connected to an outdoor AC unit, with a refrigerant cylinder on a scale' },
+  'work-install': { file: 'gas-furnace-installation-attic', w: [320, 480, 640], ratio: [640, 1137], alt: 'Gas furnace being installed in an attic, connected to the supply plenum and vent pipe' },
+  'work-duct': { file: 'insulated-flex-duct-roof-trusses', w: [480, 720, 960], ratio: [960, 720], alt: 'Insulated flexible ducts run between roof trusses in a home under construction' },
+  'work-maint': { file: 'hvac-maintenance-return-filter-check', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
 };
 // Textos alternativos honestos para imágenes generadas o editadas con IA, solo en las páginas autorizadas (WEB-01):
 // no deben presentarse como fotos reales del equipo. El resto de páginas conserva su alt hasta otra revisión.
 const aiAlt = {
   hero: 'Illustration of an HVAC technician repairing an outdoor AC unit beside a brick home, with a service van in the driveway',
-  about: 'AI-generated image based on a photo of a NexClima technician beside an outdoor AC unit',
 };
 const srcset = (n) => IMG[n].w.map((w) => `/img/${IMG[n].file}-${w}.webp ${w}w`).join(', ');
 const largest = (n) => `/img/${IMG[n].file}-${IMG[n].w.at(-1)}.webp`;
@@ -162,7 +164,7 @@ const rise = (ms) => `motion-safe:animate-rise [animation-delay:${ms}ms]`;
 function hero({ img = 'hero', eyebrow = '', crumbs = '', h1, lead, ticks = [], call = true, alt = IMG[img].alt, diag }) {
   const t = ticks === null ? [] : heroTicks(ticks, diag); // null = sin puntos (p. ej. /careers/, que no es una página de clientes)
   return `<section class="hero on-dark">
-  <img class="hero-img motion-safe:animate-settle" src="${largest(img)}" srcset="${srcset(img)}" sizes="100vw" width="${IMG[img].ratio[0]}" height="${IMG[img].ratio[1]}" alt="${esc(alt)}" fetchpriority="high" decoding="async" style="object-position:${IMG[img].pos}">
+  <img class="hero-img motion-safe:animate-settle" src="${largest(img)}" srcset="${srcset(img)}" sizes="${IMG[img].hsizes || '100vw'}" width="${IMG[img].ratio[0]}" height="${IMG[img].ratio[1]}" alt="${esc(alt)}" fetchpriority="high" decoding="async" style="object-position:${IMG[img].pos}">
   <div class="wrap hero-in"><div class="hero-copy">
     ${crumbs ? `<p class="crumbs ${rise(0)}">${crumbs}</p>` : ''}
     ${eyebrow ? `<p class="eyebrow ${rise(0)}">${icon('pin')} ${eyebrow}</p>` : ''}
@@ -266,7 +268,7 @@ function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
 ${staging ? '<meta name="robots" content="noindex,nofollow">' : noindex ? '<meta name="robots" content="noindex,follow">' : ''}
-${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(heroImg)}" imagesizes="100vw" fetchpriority="high">` : ''}
+${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(heroImg)}" imagesizes="${IMG[heroImg].hsizes || '100vw'}" fetchpriority="high">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="NexClima">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}/og.jpg">
@@ -512,26 +514,29 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
 });
 
 // ---------- Nosotros ----------
-// «How we work» (WEB-01): cada paso con su foto auténtica en proporción natural y enlaces a servicios que ya existen.
-const howWeWorkBlock = () => `<section class="sec" aria-labelledby="how-we-work"><div class="wrap">
+// «How we work» (WEB-01): franja con las 4 fotos auténticas a la misma altura y en su proporción natural (sin recorte:
+// el ancho de cada una es proporcional a su relación de aspecto, --ar) y 4 tarjetas numeradas con el texto completo.
+const ar = (n) => (IMG[n].ratio[0] / IMG[n].ratio[1]).toFixed(3);
+const howWeWorkBlock = () => `<section class="sec soft" aria-labelledby="how-we-work"><div class="wrap">
   <div class="sec-head" data-reveal><h2 id="how-we-work">How we work</h2><p>${esc(howWeWork.intro)}</p></div>
-  <div class="work">${howWeWork.steps.map((st) => `<div class="work-row${IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? ' wide' : ''}" data-reveal>
-    <div class="work-copy"><h3>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="work-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="work-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}</div>
-    <figure class="work-fig">${pic(st.img, IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? '(max-width: 560px) 92vw, 420px' : '(max-width: 560px) 70vw, 300px')}</figure>
-  </div>`).join('')}</div>
+  <div class="how-strip" data-reveal>${howWeWork.steps.map((st, i) => `<figure style="--ar:${ar(st.img)}">${pic(st.img, IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? '(max-width: 700px) 62vw, 480px' : '(max-width: 700px) 45vw, 220px')}<figcaption><b>${i + 1}</b> ${esc(st.h)}</figcaption></figure>`).join('')}</div>
+  <ol class="how-cards" data-stagger>${howWeWork.steps.map((st, i) => `<li class="how-card">
+    <h3><b aria-hidden="true">${i + 1}</b>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="how-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}
+  </li>`).join('')}</ol>
 </div></section>`;
 add('about-us', layout({
-  slug: 'about-us', heroImg: 'about', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
+  slug: 'about-us', heroImg: 'about-hero', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
   desc: `NexClima is a residential HVAC company based in La Vergne, TN, founded by ${site.founders.join(' and ')}. Serving homeowners across Middle Tennessee.`,
   ld: [crumbsLd([['Home', ''], ['About us', 'about-us']])],
-  body: `${hero({ img: 'about', alt: aiAlt.about, crumbs: '<a href="/">Home</a> / About us', h1: 'A local HVAC company for Middle Tennessee homes', lead: `NexClima was founded by ${site.founders.join(' and ')} with a simple idea: treat every home like our own and every homeowner like a neighbor.`, ticks: [`${site.homeownersServed} homeowners served`, 'Residential only', `Based on Murfreesboro Road in ${site.city}`] })}
+  body: `${hero({ img: 'about-hero', crumbs: '<a href="/">Home</a> / About us', h1: 'A local HVAC company for Middle Tennessee homes', lead: `NexClima was founded by ${site.founders.join(' and ')} with a simple idea: treat every home like our own and every homeowner like a neighbor.`, ticks: [`${site.homeownersServed} homeowners served`, 'Residential only', `Based on Murfreesboro Road in ${site.city}`] })}
   ${quoteBar()}
-  <section class="sec first"><div class="wrap split">
-    <div class="prose" data-reveal><h2>Our story</h2>
+  <section class="sec first"><div class="wrap story">
+    <div class="story-intro prose" data-reveal><h2>Our story</h2>
     <p>${site.founders.join(' and ')} started NexClima to build the kind of HVAC company they would want to call themselves: one that picks up the phone, shows up on time, and explains what is wrong without pressure to buy more than you need.</p>
     <p>Today we focus entirely on homes in ${cityText}. We repair and maintain air conditioners, heat pumps and furnaces, and we help homeowners choose the right new system when the old one has had its day.</p>
-    <figure class="work-fig story-fig">${pic('story', '(max-width: 560px) 70vw, 300px')}</figure></div>
-    <ul class="facts" data-stagger>
+    </div>
+    <figure class="story-photo" data-reveal>${pic('story', '(max-width: 900px) 280px, 340px')}<figcaption>Co-founder ${esc(site.founders[0])} at work</figcaption></figure>
+    <ul class="facts story-facts" data-stagger>
       <li>${icon('shield')}<span><strong>Honest recommendations.</strong> Repair when repair makes sense; replacement only when it really pays off.</span></li>
       <li>${icon('chat')}<span><strong>Clear communication.</strong> You know what we found, what it costs and what happens next.</span></li>
       <li>${icon('house')}<span><strong>Homeowner first.</strong> Shoe covers, a clean work area and respect for your home.</span></li>
@@ -539,7 +544,7 @@ add('about-us', layout({
     </ul>
   </div></section>
   ${howWeWorkBlock()}
-  <section class="sec soft"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
+  <section class="sec"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
   ${ctaBand()}`,
 }), { priority: '0.6' });
 
