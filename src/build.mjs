@@ -514,14 +514,14 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
 });
 
 // ---------- Nosotros ----------
-// «How we work» (WEB-01): cuadrícula 2×2; cada tarjeta lleva su foto auténtica en un marco de altura fija con
-// object-fit: contain (la foto se ve entera, sin recorte) y los enlaces alineados abajo. Ductwork no tiene página propia.
+// «How we work» (WEB-01): bloques horizontales con la foto auténtica y el texto lado a lado, alternando el lado de la
+// foto. Cada foto conserva su proporción natural (sin recorte) y su ancho depende de la orientación. En móvil se apilan.
 const howWeWorkBlock = () => `<section class="sec tight soft" aria-labelledby="how-we-work"><div class="wrap">
   <div class="sec-head" data-reveal><h2 id="how-we-work">How we work</h2><p>${esc(howWeWork.intro)}</p></div>
-  <ul class="how-cards" data-stagger>${howWeWork.steps.map((st) => `<li class="how-card">
-    <figure class="how-ph">${pic(st.img, IMG[st.img].ratio[0] > IMG[st.img].ratio[1] ? '(max-width: 800px) 92vw, 520px' : '(max-width: 800px) 45vw, 190px')}</figure>
+  <ul class="how-cards" data-stagger>${howWeWork.steps.map((st, i) => { const wide = IMG[st.img].ratio[0] > IMG[st.img].ratio[1]; return `<li class="how-card${wide ? ' wide' : ''}${i % 2 ? ' flip' : ''}">
+    <figure class="how-ph">${pic(st.img, wide ? '(max-width: 800px) 92vw, 420px' : '(max-width: 800px) 240px, 240px')}</figure>
     <div class="how-body"><h3>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="how-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}</div>
-  </li>`).join('')}</ul>
+  </li>`; }).join('')}</ul>
 </div></section>`;
 add('about-us', layout({
   slug: 'about-us', heroImg: 'about-hero', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
