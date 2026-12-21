@@ -98,6 +98,9 @@ const IMG = {
   'work-diag': { file: 'hvac-diagnostic-gauges-clamp-meter', w: [320, 480, 640], ratio: [640, 1137], alt: 'Manifold gauges and a clamp meter connected to an outdoor AC unit, with a refrigerant cylinder on a scale' },
   'work-install': { file: 'gas-furnace-installation-attic', w: [320, 480, 640], ratio: [640, 1137], alt: 'Gas furnace being installed in an attic, connected to the supply plenum and vent pipe' },
   'work-duct': { file: 'insulated-flex-duct-roof-trusses', w: [480, 720, 960], ratio: [960, 720], alt: 'Insulated flexible ducts run between roof trusses in a home under construction' },
+  // WEB-02: fotos auténticas de páginas locales (ubicación confirmada por NexClima; derivados sin fecha ni hora).
+  'local-lebanon': { file: 'nexclima-technician-furnace-zoning-lebanon-tn', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician working on a gas furnace and zoning control in a utility closet in Lebanon, TN' },
+  'local-franklin': { file: 'gas-furnace-replacement-attic-franklin-tn', w: [320, 480, 640], ratio: [640, 1137], alt: 'New gas furnace installed in an attic with its supply plenum, vent pipe and gas line, in Franklin, TN' },
   'work-maint': { file: 'hvac-maintenance-return-filter-check-v2', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
 };
 // Textos alternativos honestos para imágenes generadas o editadas con IA, solo en las páginas autorizadas (WEB-01):
@@ -105,13 +108,29 @@ const IMG = {
 const aiAlt = {
   hero: 'Illustration of an HVAC technician repairing an outdoor AC unit beside a brick home, with a service van in the driveway',
 };
+// WEB-02: en las páginas locales, las imágenes de ambientación hechas con IA se describen como ilustraciones (no como
+// fotos reales de NexClima). El resto de páginas conserva su alt hasta que se revise en su propio alcance.
+const cityAlt = {
+  visit: 'Illustration of an HVAC technician greeting a homeowner at her front porch, with a service van parked outside',
+  yearround: 'Illustration of an HVAC technician in front of a home shown in winter snow and summer sun',
+  winterhome: 'Illustration of a brick home with warm lights on during a snowy winter evening',
+  nashville: 'Illustration of the Nashville, Tennessee skyline at dusk',
+  coolhome: 'Illustration of a family relaxing in a cool, bright living room',
+  familyroom: 'Illustration of a family watching TV in a comfortable living room',
+  thermostat: 'Illustration of a homeowner adjusting a smart thermostat in her living room',
+  bedroom: 'Illustration of a parent tucking a child into bed in a warm room while snow falls outside',
+  'svc-ac': 'Illustration of an HVAC technician checking an outdoor AC unit with gauges',
+  'svc-heating': 'Illustration of a family staying warm in their living room while snow falls outside',
+  'svc-maintenance': 'Illustration of an HVAC technician replacing a return air filter',
+  'svc-replacement': 'Illustration of a new heat pump beside a home after a snowfall',
+};
 const srcset = (n) => IMG[n].w.map((w) => `/img/${IMG[n].file}-${w}.webp ${w}w`).join(', ');
 const largest = (n) => `/img/${IMG[n].file}-${IMG[n].w.at(-1)}.webp`;
 const pic = (n, sizes, extra = '', alt = IMG[n].alt) => `<img src="/img/${IMG[n].file}-${IMG[n].w[1] || IMG[n].w[0]}.webp" srcset="${srcset(n)}" sizes="${sizes}" width="${IMG[n].ratio[0]}" height="${IMG[n].ratio[1]}" alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>`;
 // Tarjetas 4:3: usan el recorte «card» para que no se vean borrosas.
-const cardPic = (n, sizes) => IMG[n].card
-  ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-320.webp 320w, /img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async">`
-  : pic(n, sizes);
+const cardPic = (n, sizes, alt = IMG[n].alt) => IMG[n].card
+  ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-320.webp 320w, /img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(alt)}" loading="lazy" decoding="async">`
+  : pic(n, sizes, '', alt);
 const svcImg = { [services[0].slug]: 'svc-ac', [services[1].slug]: 'svc-heating', [services[2].slug]: 'svc-maintenance', [services[3].slug]: 'svc-replacement' };
 
 // ---------- Iconos (SVG en línea, sin peticiones) ----------
@@ -328,7 +347,7 @@ const telText = (html, loc) => html.split(esc(site.phone)).join(tel(loc));
 
 const head = (h2, p = '', extra = '') => `<div class="sec-head" data-reveal><h2>${h2}</h2>${p ? `<p>${p}</p>` : ''}${extra}</div>`;
 
-const serviceCards = (list = services, h = 'h3', notes = {}) => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(svcImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px')}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(notes[s.slug] || s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
+const serviceCards = (list = services, h = 'h3', notes = {}, alts = {}) => `<div class="grid ${list.length === 4 ? 'g4' : 'g3'}" data-stagger>${list.map((s) => `<a class="card pic" href="${url(s.slug)}"><span class="ph">${cardPic(svcImg[s.slug], '(max-width: 620px) 92vw, (max-width: 1000px) 46vw, 280px', alts[svcImg[s.slug]])}</span><span class="cb"><${h}>${s.short}</${h}><p>${esc(notes[s.slug] || s.card)}</p><span class="more">${s.short} details <i>→</i></span></span></a>`).join('')}</div>`;
 
 const reviewGrid = (list = reviews) => `<div class="grid g2" data-stagger>${list.map((r) => `<figure class="review"><b class="st" aria-label="5 out of 5 stars">★★★★★</b><blockquote><p>“${esc(r.text)}”</p></blockquote><figcaption>${esc(r.name)}<span>Google review · ${esc(r.tag)}</span></figcaption></figure>`).join('')}</div>`;
 
@@ -467,6 +486,14 @@ add('service-areas', layout({
 const cityImgs = ['visit', 'hero', 'about', 'svc-maintenance'];
 const cityImgFor = { 'La Vergne': 'visit', Smyrna: 'yearround', Murfreesboro: 'winterhome', Nashville: 'nashville', Brentwood: 'coolhome', Franklin: 'familyroom', 'Mt. Juliet': 'thermostat', Lebanon: 'bedroom', Antioch: 'svc-ac' };
 const cityByName = Object.fromEntries(cities.map((c) => [c.name, c]));
+// WEB-02: experiencia local documentada (HCP y confirmación de NexClima). Reutiliza el bloque foto + texto de
+// «How we work» (WEB-01); sin foto, el mismo bloque solo con texto. Enlaces internos solo cuando ayudan.
+const localBlock = (c) => `<section class="sec tight" aria-labelledby="local-${c.slug}"><div class="wrap">
+  <ul class="how-cards" data-stagger><li class="how-card${c.extra.img ? '' : ' text-only'}">
+    ${c.extra.img ? `<figure class="how-ph">${pic(c.extra.img, '(max-width: 800px) 240px, 240px')}</figure>` : ''}
+    <div class="how-body"><h2 id="local-${c.slug}">${esc(c.extra.h)}</h2>${c.extra.p.map((x) => `<p>${esc(x)}</p>`).join('')}${c.extra.links ? `<p class="how-links">${c.extra.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}</div>
+  </li></ul>
+</div></section>`;
 cities.forEach((c, ci) => {
   const img = cityImgFor[c.name] || cityImgs[ci % cityImgs.length];
   const faq = c.faq || [
@@ -477,17 +504,21 @@ cities.forEach((c, ci) => {
     [`Do you service heat pumps as well as furnaces in ${c.name}?`, `Yes. We repair and maintain heat pumps, gas furnaces and central air conditioners of every major brand in homes across ${c.name} and the rest of ${c.county}.`],
     ['Do you work on commercial buildings?', 'No. We focus on homes only: houses, townhomes and condos.'],
   ];
+  // WEB-02: política de diagnóstico aprobada el 20-12-2026, igual en las nueve zonas (si la zona no trae ya su pregunta).
+  if (site.diagnosticPrice && !faq.some(([q]) => /diagnostic/i.test(q))) faq.splice(1, 0, [`How much is a diagnostic visit in ${c.name}?`, diagnosticPolicy]);
   const body = `
-${hero({ img, crumbs: `<a href="/">Home</a> / <a href="/service-areas/">Service areas</a> / ${c.name}`, eyebrow: `${c.name}, ${c.county}`, h1: c.h1 || `HVAC repair &amp; AC service in <span class="hl">${c.name}, TN</span>`, lead: esc(c.intro), ticks: [esc(c.drive), 'Residential AC, heat pump and furnace service', 'The price explained before work starts'] })}
+${hero({ img, alt: cityAlt[img] || IMG[img].alt, diag: site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic, no extra charge if we do the repair` : '', crumbs: `<a href="/">Home</a> / <a href="/service-areas/">Service areas</a> / ${c.name}`, eyebrow: `${c.name}, ${c.county}`, h1: c.h1 || `HVAC repair &amp; AC service in <span class="hl">${c.name}, TN</span>`, lead: esc(c.intro), ticks: [esc(c.drive), 'Residential AC, heat pump and furnace service', 'The price explained before work starts'] })}
 ${quoteBar({ title: `Request service in ${c.name}`, city: c.name })}
 <section class="sec first city-intro"><div class="wrap split">
   <div class="prose" data-reveal><h2>Heating and cooling for ${c.name} homes</h2>
     <p>${esc(c.local)}</p>
-    <p>${esc(c.about || 'Whatever the age of your home, our approach is the same: inspect the equipment, explain what we find and give you practical repair or replacement options with the price up front.')}</p></div>
+    <p>${esc(c.about || 'Whatever the age of your home, our approach is the same: inspect the equipment, explain what we find and give you practical repair or replacement options with the price up front.')}</p>${site.diagnosticPrice ? `
+    <p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}</div>
   <div data-reveal><h3>Neighborhoods we serve in ${c.name}</h3><ul class="tags">${c.areas.map((a) => `<li>${cityByName[a] ? `<a href="${url(cityByName[a].slug)}">${esc(a)}</a>` : esc(a)}</li>`).join('')}</ul>
     <h3 style="margin-top:24px">ZIP codes</h3><ul class="tags">${c.zips.map((z) => `<li>${z}</li>`).join('')}</ul></div>
 </div></section>
-<section class="sec soft"><div class="wrap">${head(`HVAC services in ${c.name}`)}${serviceCards(services, 'h3', c.serviceNotes)}</div></section>
+<section class="sec soft"><div class="wrap">${head(`HVAC services in ${c.name}`)}${serviceCards(services, 'h3', c.serviceNotes, cityAlt)}</div></section>
+${c.extra ? localBlock(c) : ''}
 ${c.problems ? `<section class="sec"><div class="wrap split">
   ${head(`Common HVAC problems we fix in ${c.name}`, 'If one of these is happening at your house, a technician can usually find the cause in one visit.', book('Book a diagnosis', 'btn btn-sun', 'signs'))}
   <ul class="signs" data-stagger>${c.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -502,7 +533,8 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
   add(c.slug, layout({
     slug: c.slug, heroImg: img, title: `HVAC Repair & AC Service in ${c.name}, TN | NexClima`,
     desc: c.meta || `Residential AC repair, heating repair, tune-ups and HVAC replacement in ${c.name}, TN (${c.zips.join(', ')}). Local team. Call ${site.phone}.`,
-    body, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq), {
+    // WEB-02: contenedor «loc» para que el espaciado compacto (styles.css) solo afecte a las páginas locales.
+    body: `<div class="loc">${body}</div>`, ld: [crumbsLd([['Home', ''], ['Service areas', 'service-areas'], [c.name, c.slug]]), faqLd(faq), {
       // Service de la zona: solo esta localidad; el HVACBusiness (#business) sigue siendo uno para todo el sitio.
       '@type': 'Service', '@id': serviceId(c.slug), name: `Residential HVAC Services in ${c.name}, TN`,
       description: `Residential AC repair, heating repair, tune-ups and HVAC system replacement for homes in ${c.name}, TN${c.partOf ? ` (part of ${c.partOf}, ${c.county})` : ''}. ${c.intro}`,
