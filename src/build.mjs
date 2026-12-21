@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as esbuild from 'esbuild';
 import { santaHat, wreath, sleigh, xmasCss } from './xmas.mjs';
-import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed, tuneUp, careers } from './data.mjs';
+import { site, reviews, issues, services, cities, homeFaq, specials, specialsConfirmed, tuneUp, careers, diagnosticPolicy, howWeWork } from './data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
@@ -88,10 +88,26 @@ const IMG = {
   'svc-heating': { file: 'home-heating-family-winter-tennessee', w: [640, 1024, 1376], ratio: [1376, 668], card: true, alt: 'Family staying warm in their living room while snow falls outside', pos: '55% 50%' },
   'svc-maintenance': { file: 'hvac-tune-up-air-filter-change', w: [640, 1024, 1326], ratio: [1326, 768], card: true, alt: 'HVAC technician replacing a return air filter during a home tune-up', pos: '45% 40%' },
   'svc-replacement': { file: 'new-heat-pump-system-replacement', w: [640, 1024, 1376], ratio: [1376, 668], card: true, alt: 'New heat pump installed beside a home after a winter snowfall', pos: '50% 60%' },
+  // Fotos auténticas de NexClima (WEB-01, inventario V3.2). Derivados WebP sin recorte, con su proporción natural.
+  // No pasan por src/images.mjs: se generaron aparte (orientación EXIF, redimensionado sin ampliar, solo fecha y cámara).
+  team: { file: 'nexclima-technician-packaged-ac-unit', w: [480, 720, 960], ratio: [960, 1280], alt: 'NexClima technician standing beside a packaged outdoor AC unit with manifold gauges connected', pos: '50% 28%' },
+  // Fondo del hero de About us: el mismo original, sin edición IA. «hsizes»: en móvil la capa oscura tapa casi toda la foto,
+  // así que basta con menos resolución (lo usan el <img> del hero y el preload).
+  'about-hero': { file: 'nexclima-technician-packaged-ac-unit-hero', w: [760, 1024, 1440], ratio: [1440, 1920], alt: 'NexClima technician standing beside a packaged outdoor AC unit with manifold gauges connected', pos: '85% 18%', hsizes: '(max-width: 900px) 60vw, 100vw' },
+  story: { file: 'nexclima-co-founder-air-handler-closet', w: [400, 680, 960], ratio: [960, 1586], alt: 'NexClima co-founder Willmer Vasquez working on an indoor air handler in a utility closet' },
+  'work-diag': { file: 'hvac-diagnostic-gauges-clamp-meter', w: [320, 480, 640], ratio: [640, 1137], alt: 'Manifold gauges and a clamp meter connected to an outdoor AC unit, with a refrigerant cylinder on a scale' },
+  'work-install': { file: 'gas-furnace-installation-attic', w: [320, 480, 640], ratio: [640, 1137], alt: 'Gas furnace being installed in an attic, connected to the supply plenum and vent pipe' },
+  'work-duct': { file: 'insulated-flex-duct-roof-trusses', w: [480, 720, 960], ratio: [960, 720], alt: 'Insulated flexible ducts run between roof trusses in a home under construction' },
+  'work-maint': { file: 'hvac-maintenance-return-filter-check-v2', w: [320, 480, 640], ratio: [640, 1057], alt: 'NexClima technician pointing to a dusty return air filter during a maintenance visit' },
+};
+// Textos alternativos honestos para imágenes generadas o editadas con IA, solo en las páginas autorizadas (WEB-01):
+// no deben presentarse como fotos reales del equipo. El resto de páginas conserva su alt hasta otra revisión.
+const aiAlt = {
+  hero: 'Illustration of an HVAC technician repairing an outdoor AC unit beside a brick home, with a service van in the driveway',
 };
 const srcset = (n) => IMG[n].w.map((w) => `/img/${IMG[n].file}-${w}.webp ${w}w`).join(', ');
 const largest = (n) => `/img/${IMG[n].file}-${IMG[n].w.at(-1)}.webp`;
-const pic = (n, sizes, extra = '') => `<img src="/img/${IMG[n].file}-${IMG[n].w[1] || IMG[n].w[0]}.webp" srcset="${srcset(n)}" sizes="${sizes}" width="${IMG[n].ratio[0]}" height="${IMG[n].ratio[1]}" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async"${extra}>`;
+const pic = (n, sizes, extra = '', alt = IMG[n].alt) => `<img src="/img/${IMG[n].file}-${IMG[n].w[1] || IMG[n].w[0]}.webp" srcset="${srcset(n)}" sizes="${sizes}" width="${IMG[n].ratio[0]}" height="${IMG[n].ratio[1]}" alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>`;
 // Tarjetas 4:3: usan el recorte «card» para que no se vean borrosas.
 const cardPic = (n, sizes) => IMG[n].card
   ? `<img src="/img/${IMG[n].file}-card-480.webp" srcset="/img/${IMG[n].file}-card-320.webp 320w, /img/${IMG[n].file}-card-480.webp 480w, /img/${IMG[n].file}-card-800.webp 800w" sizes="${sizes}" width="800" height="600" alt="${esc(IMG[n].alt)}" loading="lazy" decoding="async">`
@@ -128,8 +144,9 @@ const logoImg = (h = 46, lazy = false) => `<img src="/img/logo-48.webp" srcset="
 const diagText = site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic${site.diagnosticWaived ? ', waived when we do the repair' : ''}` : '';
 // Puntos del hero: el precio del diagnóstico sustituye a «price explained» y, si cabe, se añade el servicio el mismo día.
 // Máximo 3 para que el formulario siga viéndose en el primer pantallazo en ordenador.
-function heroTicks(ticks) {
-  const t = ticks.map((x) => (diagText && /price explained/i.test(x) ? diagText : x));
+// «diag» permite otro texto del diagnóstico en una página concreta (la portada usa la política de 20-12-2026).
+function heroTicks(ticks, diag = diagText) {
+  const t = ticks.map((x) => (diag && /price explained/i.test(x) ? diag : x));
   if (site.license) t.push(site.license);
   if (site.responseTime && t.length < 3) t.push('Same-day service available');
   return t.slice(0, 3);
@@ -144,10 +161,10 @@ const afterSend = site.responseTime ? `We’ll call you back ${site.responseTime
 
 // ---------- Hero (foto + texto) y barra de formulario ----------
 const rise = (ms) => `motion-safe:animate-rise [animation-delay:${ms}ms]`;
-function hero({ img = 'hero', eyebrow = '', crumbs = '', h1, lead, ticks = [], call = true }) {
-  const t = ticks === null ? [] : heroTicks(ticks); // null = sin puntos (p. ej. /careers/, que no es una página de clientes)
+function hero({ img = 'hero', eyebrow = '', crumbs = '', h1, lead, ticks = [], call = true, alt = IMG[img].alt, diag }) {
+  const t = ticks === null ? [] : heroTicks(ticks, diag); // null = sin puntos (p. ej. /careers/, que no es una página de clientes)
   return `<section class="hero on-dark">
-  <img class="hero-img motion-safe:animate-settle" src="${largest(img)}" srcset="${srcset(img)}" sizes="100vw" width="${IMG[img].ratio[0]}" height="${IMG[img].ratio[1]}" alt="${esc(IMG[img].alt)}" fetchpriority="high" decoding="async" style="object-position:${IMG[img].pos}">
+  <img class="hero-img motion-safe:animate-settle" src="${largest(img)}" srcset="${srcset(img)}" sizes="${IMG[img].hsizes || '100vw'}" width="${IMG[img].ratio[0]}" height="${IMG[img].ratio[1]}" alt="${esc(alt)}" fetchpriority="high" decoding="async" style="object-position:${IMG[img].pos}">
   <div class="wrap hero-in"><div class="hero-copy">
     ${crumbs ? `<p class="crumbs ${rise(0)}">${crumbs}</p>` : ''}
     ${eyebrow ? `<p class="eyebrow ${rise(0)}">${icon('pin')} ${eyebrow}</p>` : ''}
@@ -251,7 +268,7 @@ function layout({ slug, title, desc, body, ld = [], noindex = false, mbar = true
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canonical}">
 ${staging ? '<meta name="robots" content="noindex,nofollow">' : noindex ? '<meta name="robots" content="noindex,follow">' : ''}
-${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(heroImg)}" imagesizes="100vw" fetchpriority="high">` : ''}
+${heroImg ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${srcset(heroImg)}" imagesizes="${IMG[heroImg].hsizes || '100vw'}" fetchpriority="high">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="NexClima">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}"><meta property="og:image" content="${site.url}/og.jpg">
@@ -355,7 +372,7 @@ const add = (slug, html, { sitemap = true, priority = '0.7' } = {}) => pages.pus
 // ---------- Inicio ----------
 {
   const body = `
-${hero({ eyebrow: 'Based in La Vergne, TN', h1: '<span class="hl">Heating &amp; AC repair</span> for Middle Tennessee homes', lead: `Local, <strong>residential-only HVAC technicians</strong>${site.responseTime ? ' with <strong>same-day service</strong>' : ''}. We find the real cause, explain your options in plain words and get your home comfortable again.`, ticks: ['Repair, tune-ups and new systems for homes only', `${site.homeownersServed} Middle Tennessee homeowners served`, 'The price explained before any work starts'] })}
+${hero({ alt: aiAlt.hero, diag: site.diagnosticPrice ? `${site.diagnosticPrice} diagnostic, no extra charge if we do the repair` : '', eyebrow: 'Based in La Vergne, TN', h1: '<span class="hl">Heating &amp; AC repair</span> for Middle Tennessee homes', lead: `Local, <strong>residential-only HVAC technicians</strong>${site.responseTime ? ' with <strong>same-day service</strong>' : ''}. We find the real cause, explain your options in plain words and get your home comfortable again.`, ticks: ['Repair, tune-ups and new systems for homes only', `${site.homeownersServed} Middle Tennessee homeowners served`, 'The price explained before any work starts'] })}
 ${quoteBar({ title: 'Get your AC or heat fixed' })}
 ${proofStrip()}
 <section class="sec first" id="services"><div class="wrap">
@@ -387,7 +404,7 @@ ${assurance()}
       ${site.languages ? `<li>${icon('users')}<span><strong>We speak English and Spanish.</strong> <span lang="es">Se habla español: llámenos y le atendemos en español.</span></span></li>` : ''}
     </ul>
     <a class="btn btn-ghost" href="/about-us/">About our team</a></div>
-  <div class="frame" data-reveal>${pic('about', '(max-width: 900px) 92vw, 560px')}</div>
+  <div class="frame" data-reveal>${pic('team', '(max-width: 900px) 92vw, 560px', ` style="object-position:${IMG.team.pos}"`)}</div>
 </div></section>
 ${faqBlock(homeFaq)}
 ${ctaBand()}`;
@@ -497,24 +514,36 @@ ${ctaBand(`Need HVAC service in ${c.name}?`, `Call ${site.phone} or book online.
 });
 
 // ---------- Nosotros ----------
+// «How we work» (WEB-01): bloques horizontales con la foto auténtica y el texto lado a lado, alternando el lado de la
+// foto. Cada foto conserva su proporción natural (sin recorte) y su ancho depende de la orientación. En móvil se apilan.
+const howWeWorkBlock = () => `<section class="sec tight soft" aria-labelledby="how-we-work"><div class="wrap">
+  <div class="sec-head" data-reveal><h2 id="how-we-work">How we work</h2><p>${esc(howWeWork.intro)}</p></div>
+  <ul class="how-cards" data-stagger>${howWeWork.steps.map((st, i) => { const wide = IMG[st.img].ratio[0] > IMG[st.img].ratio[1]; return `<li class="how-card${wide ? ' wide' : ''}${i % 2 ? ' flip' : ''}">
+    <figure class="how-ph">${pic(st.img, wide ? '(max-width: 800px) 92vw, 420px' : '(max-width: 800px) 240px, 240px')}</figure>
+    <div class="how-body"><h3>${esc(st.h)}</h3>${st.p.map((x) => `<p>${esc(x)}</p>`).join('')}${st.fee && site.diagnosticPrice ? `<p class="how-note">${esc(diagnosticPolicy)}</p>` : ''}${st.links.length ? `<p class="how-links">${st.links.map(([t, slug]) => `<a href="${url(slug)}">${esc(t)} <i>→</i></a>`).join('')}</p>` : ''}</div>
+  </li>`; }).join('')}</ul>
+</div></section>`;
 add('about-us', layout({
-  slug: 'about-us', heroImg: 'about', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
+  slug: 'about-us', heroImg: 'about-hero', title: 'About NexClima | Local HVAC Company in La Vergne, TN',
   desc: `NexClima is a residential HVAC company based in La Vergne, TN, founded by ${site.founders.join(' and ')}. Serving homeowners across Middle Tennessee.`,
   ld: [crumbsLd([['Home', ''], ['About us', 'about-us']])],
-  body: `${hero({ img: 'about', crumbs: '<a href="/">Home</a> / About us', h1: 'A local HVAC company for Middle Tennessee homes', lead: `NexClima was founded by ${site.founders.join(' and ')} with a simple idea: treat every home like our own and every homeowner like a neighbor.`, ticks: [`${site.homeownersServed} homeowners served`, 'Residential only', `Based on Murfreesboro Road in ${site.city}`] })}
+  body: `${hero({ img: 'about-hero', crumbs: '<a href="/">Home</a> / About us', h1: 'A local HVAC company for Middle Tennessee homes', lead: `NexClima was founded by ${site.founders.join(' and ')} with a simple idea: treat every home like our own and every homeowner like a neighbor.`, ticks: [`${site.homeownersServed} homeowners served`, 'Residential only', `Based on Murfreesboro Road in ${site.city}`] })}
   ${quoteBar()}
-  <section class="sec first"><div class="wrap split">
-    <div class="prose" data-reveal><h2>Our story</h2>
+  <section class="sec tight first"><div class="wrap story">
+    <div class="story-intro prose" data-reveal><h2>Our story</h2>
     <p>${site.founders.join(' and ')} started NexClima to build the kind of HVAC company they would want to call themselves: one that picks up the phone, shows up on time, and explains what is wrong without pressure to buy more than you need.</p>
-    <p>Today we focus entirely on homes in ${cityText}. We repair and maintain air conditioners, heat pumps and furnaces, and we help homeowners choose the right new system when the old one has had its day.</p></div>
-    <ul class="facts" data-stagger>
+    <p>Today we focus entirely on homes in ${cityText}. We repair and maintain air conditioners, heat pumps and furnaces, and we help homeowners choose the right new system when the old one has had its day.</p>
+    </div>
+    <figure class="story-photo" data-reveal>${pic('story', '(max-width: 900px) 280px, 340px')}<figcaption>Co-founder ${esc(site.founders[0])} at work</figcaption></figure>
+    <ul class="facts story-facts" data-stagger>
       <li>${icon('shield')}<span><strong>Honest recommendations.</strong> Repair when repair makes sense; replacement only when it really pays off.</span></li>
       <li>${icon('chat')}<span><strong>Clear communication.</strong> You know what we found, what it costs and what happens next.</span></li>
       <li>${icon('house')}<span><strong>Homeowner first.</strong> Shoe covers, a clean work area and respect for your home.</span></li>
       ${site.languages ? `<li>${icon('users')}<span><strong>English and Spanish.</strong> <span lang="es">Se habla español: llámenos y le atendemos en español.</span></span></li>` : ''}
     </ul>
   </div></section>
-  <section class="sec soft"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
+  ${howWeWorkBlock()}
+  <section class="sec tight"><div class="wrap">${head('Reviews from our customers')}${reviewGrid()}</div></section>
   ${ctaBand()}`,
 }), { priority: '0.6' });
 
@@ -696,7 +725,7 @@ writeFileSync(join(out, 'llms.txt'), ascii(`# ${site.name}
 - Phone: ${site.phone} (call, text or WhatsApp)
 - Address: ${site.street}, ${site.city}, ${site.region} ${site.zip}
 ${site.hoursConfirmed ? `- Hours: ${site.hours.map((h) => `${h.days}, ${h.time}`).join('; ')}\n` : ''}${langs ? `- Languages: ${langs} (se habla español)\n` : ''}- Book online or request service: ${site.url}/#book
-${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (waived when the customer goes ahead with the repair)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available, depending on the day's schedule\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}- Seasonal HVAC tune-up: ${tuneUp.regular} (regular price)
+${site.diagnosticPrice ? `- Diagnostic visit: ${site.diagnosticPrice}${site.diagnosticWaived ? ' (no additional diagnostic charge when the customer approves the recommended repair and NexClima completes it; any diagnostic fee already paid is applied toward the quoted total repair price)' : ''}\n` : ''}${site.responseTime ? `- Same-day service available, depending on the day's schedule\n` : ''}${site.warranty ? `- Warranty: ${site.warranty}\n` : ''}- Seasonal HVAC tune-up: ${tuneUp.regular} (regular price)
 
 ## Services
 - [All residential HVAC services](${abs('hvac-services')})

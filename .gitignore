@@ -10,3 +10,10 @@ Dashboard*.html
 src/og 2.html
 Imagenes a Usar/
 .wrangler/
+
+# Documentación privada de NexClima (WEB-01): nunca al repositorio aunque se copie por error a esta carpeta.
+NexClima_Photo_Inventory*.csv
+Photo_Provenance_Manifest*.csv
+Photo_Metadata_Report*.csv
+Plan_Maestro*.pdf
+NexClima_*_Prompt_*.txt

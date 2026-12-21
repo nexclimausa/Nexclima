@@ -391,7 +391,7 @@ export const cities = [
 
 export const homeFaq = [
   ['How fast can you come out?', 'We offer same-day service when available. Call us and we’ll give you the earliest time we have; homes close to our La Vergne-based team, in La Vergne, Smyrna and southeast Nashville, are usually the quickest to reach.'],
-  ['How much does a diagnostic visit cost?', 'The diagnostic visit is $99. If you go ahead with the repair, you only pay for the repair: the $99 is waived.'],
+  ['How much does a diagnostic visit cost?', 'Our diagnostic service fee is $99. If you approve the recommended repair and we complete it, there is no additional diagnostic charge. Any diagnostic fee already paid is applied toward the quoted total repair price.'],
   ['What are the signs my AC system needs repair?', 'Warm air from the vents, ice on the lines, water around the indoor unit, new noises, a breaker that trips, or a power bill that jumps without a reason.'],
   ['Why is airflow weak in some rooms?', 'Usually a dirty filter or coil, a blower problem, closed or blocked vents, or leaky or undersized ductwork. We measure airflow to find which one it is.'],
   ['How often should I service my HVAC system?', 'Twice a year: cooling in spring, heating in fall. Heat pumps work all year, so both visits matter.'],
@@ -399,6 +399,30 @@ export const homeFaq = [
   ['Do you offer service in Spanish?', 'Yes. We speak English and Spanish, so you can call, text or WhatsApp us in either language. Se habla español.'],
   ['Which areas do you serve?', 'La Vergne, Smyrna, Murfreesboro, Nashville (including Antioch), Brentwood, Franklin, Mt. Juliet and Lebanon, and the communities in between.'],
 ];
+
+// Política de diagnóstico aprobada por Willmer el 20-12-2026 (Plan Maestro V4.0): $99; sin cargo adicional de
+// diagnóstico si NexClima hace la reparación aprobada; lo ya pagado se aplica al total cotizado. No es un descuento:
+// no escribir «$99 off» ni que se rebaja el precio de la reparación. Si cambia, cambiarla aquí y revisar HCP.
+export const diagnosticPolicy = 'Our diagnostic service fee is $99. When you approve the recommended repair and NexClima completes it, there is no additional diagnostic charge. Any diagnostic fee already paid is applied toward the quoted total repair price.';
+
+// About us › «How we work» (WEB-01). Solo prácticas recogidas en el manual de filosofía de NexClima (08-12-2026).
+// Fotos auténticas de NexClima (inventario V3.2); no indican ciudad ni trabajo concreto. «links»: rutas que ya existen.
+export const howWeWork = {
+  intro: 'Every job follows the same steps: we listen, measure, explain what we found, get your approval, then do the work and check it.',
+  steps: [
+    { h: 'Diagnosis and repair', img: 'work-diag', fee: true, links: [['AC repair', 'air-conditioning-services-in-middle-tennessee'], ['Heating repair', 'residential-heating-services']],
+      p: ['We start by asking what you’ve noticed and when it began. Safety comes first: we check for electrical, gas and refrigerant hazards before working on the system. Then we test and measure to find the actual cause instead of replacing parts by trial and error.',
+        'We show you what we found, explain your options and send a digital estimate. The repair starts only after you approve it.'] },
+    { h: 'Installation and replacement', img: 'work-install', links: [['System replacement', 'system-replacement']],
+      p: ['A replacement starts with the equipment you have now: its capacity, its connections and the space it sits in. The old system’s size is a starting point, not proof it was right, so we raise any sizing questions before you choose.',
+        'We protect floors and access paths, recover the old refrigerant with proper equipment instead of venting it, and remove the old unit for responsible disposal. We pressure-test and evacuate the new system following the manufacturer’s instructions, then check airflow, temperatures and operation before we call the job done.'] },
+    { h: 'Ductwork', img: 'work-duct', links: [],
+      p: ['We install ductwork as part of new-home projects, following the plans and specifications provided by the builder, and we check airflow when the system is started up.'] },
+    { h: 'Seasonal maintenance', img: 'work-maint', links: [['Tune-ups and maintenance', 'tune-ups-maintenance']],
+      p: ['A tune-up is preventive service for a system that still works. We inspect accessible components such as filters, coils and drainage, check how the system operates and tell you what we found.',
+        'A tune-up is not a repair: if we find a problem, we explain it and quote it, and nothing extra is done without your approval. If your system has already stopped working properly, a diagnostic visit is the right place to start.'] },
+  ],
+};
 
 // Precio del tune-up, confirmado por NexClima el 04-12-2026: $99 es el precio normal; $79 es la promoción de invierno
 // del tune-up de calefacción, hasta el 31-01-2027 (hora del Centro, Tennessee). El build compara la fecha de hoy en
