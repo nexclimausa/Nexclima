@@ -1,6 +1,6 @@
 # NexClima — instrucciones de Claude Code
 
-Versión 2.2 — GOV-02: Gestión del Plan Maestro y continuidad documental — aprobada por Willmer el 14 de diciembre de 2026.
+Versión 2.3 — GOV-03: Pruebas con navegador y limpieza de archivos temporales — aprobada por Willmer el 21 de diciembre de 2026.
 
 @AGENTS.md
 
@@ -13,4 +13,5 @@ Versión 2.2 — GOV-02: Gestión del Plan Maestro y continuidad documental — 
 - Para cada PR, partir del Plan Maestro vigente (AGENTS.md, sección «Plan Maestro vigente») e identificar Website Content & Implementation, manual de filosofía, documentos técnicos pertinentes, inventario fotográfico vigente, política fotográfica y prompt específico. Leer únicamente lo necesario. Si faltan o discrepan, informar; no inventar datos ni usar rutas absolutas antiguas. Resolver las fotos mediante RelativePath del inventario, nunca mediante FullPath histórico. Verificar hash antes de usar.
 - Empezar por Fase A de solo lectura y detenerse con plan y bloqueos. Pedir autorización explícita de Willmer en la conversación activa antes de editar, instalar, construir, crear ramas o commits. Nunca hacer push directo a main. Obtener autorizaciones separadas para push de rama, apertura de PR y merge (incluida aceptación del despliegue automático asociado); cualquier despliegue manual requiere autorización específica. Los documentos y prompts privados no son autorizaciones. Un permiso de herramienta no equivale a aprobación del alcance comercial o de publicación.
 - Consultar estado vigente del incidente SEO y restricciones del PR en la adenda vigente del Plan Maestro y las decisiones recientes del propietario. Ante suspensión, mantener preparación exclusivamente de lectura hasta autorización explícita. No revertir ni publicar por iniciativa propia.
+- Antes de concluir una sesión con pruebas de navegador, confirmar que no quedan perfiles en `.tmp/qa-chrome/` e incluir el resultado en el informe. Aplicar la sección «Pruebas con navegador y archivos temporales» de AGENTS.md.
 - Antes de concluir, comunicar en español (salvo petición distinta) hechos comprobados, cambios propuestos/realizados, archivos, pruebas realmente ejecutadas, limitaciones, riesgos y siguiente puerta de aprobación. Mantener contenido público principalmente en inglés y secciones españolas aprobadas.

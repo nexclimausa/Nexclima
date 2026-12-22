@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node src/build.mjs"
+    "build": "node src/build.mjs",
+    "qa:shot": "node tools/qa/shot.mjs",
+    "qa:lcp": "node tools/qa/lcp.mjs",
+    "qa:verify": "node tools/qa/verify-cleanup.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
