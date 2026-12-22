@@ -1,6 +1,6 @@
 # NexClima: reglas del proyecto (para Claude, Codex y cualquier agente)
 
-Versión 2.2 — GOV-02: Gestión del Plan Maestro y continuidad documental — aprobada por Willmer el 14 de diciembre de 2026.
+Versión 2.3 — GOV-03: Pruebas con navegador y limpieza de archivos temporales — aprobada por Willmer el 21 de diciembre de 2026.
 
 Web de NexClima Inc, empresa de climatización (HVAC) **solo residencial** con sede en La Vergne, TN. La cobertura documentada incluye La Vergne, Smyrna, Murfreesboro, Antioch, Nashville, Brentwood, Franklin, Mt. Juliet y Lebanon. Antioch es un área de Nashville; no confundir áreas atendidas con municipios ni con número de rutas. Según la revisión del repositorio e38cf01, existen nueve rutas locales (ocho ciudades y la comunidad de Antioch, `hvac-services-antioch-tn`, con `partOf` Nashville). Verificar las rutas en el código antes de cambiar contenido; esta lista no autoriza crear, quitar ni renombrar páginas. El objetivo de la web
 es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la velocidad, el SEO local y la conversión.
@@ -30,6 +30,14 @@ es **conseguir leads todos los días**: cada cambio debe mantener o mejorar la v
 - Ver en local: `python3 -m http.server 4321 --directory dist` (Windows: `python -m http.server 4321 --directory dist`) y abrir http://localhost:4321/
 - Script histórico de optimización: `node src/images.mjs`. No ejecutarlo sobre fotos auténticas ni regenerar indiscriminadamente recursos existentes; requiere alcance aprobado y revisión de compatibilidad.
 - Los scripts históricos `src/gemini-image.mjs` y `src/key-setup.mjs` no se ejecutan ni se solicitan claves salvo autorización expresa de Willmer para un caso concreto; nunca en PR fotográficos. Antes de optimizar, inspeccionar `src/images.mjs` y comprobar que no altera originales ni procesa material fuera del alcance autorizado.
+
+## Pruebas con navegador y archivos temporales
+- Toda prueba automatizada con Chrome usa `tools/qa/`. No lanzar Chrome con perfiles temporales por otra vía ni copiar estos scripts fuera del repositorio.
+- Los perfiles temporales van solo en `.tmp/qa-chrome/` y se eliminan al terminar cada ejecución, también si falla. No cambiar `TEMP` ni `TMP` de Windows.
+- Borrar únicamente perfiles propios identificados y sin procesos activos. Nunca cerrar Chrome por nombre ni tocar perfiles personales, sesiones activas o archivos de otros proyectos.
+- Las evidencias se guardan en `shots/` y no se borran automáticamente.
+- Un fallo de limpieza se comunica a Willmer; no se oculta ni se resuelve con borrados manuales amplios.
+- Tras modificar `tools/qa/`, ejecutar `npm run qa:verify`.
 
 ## Reglas que no se rompen
 1. **Nunca inventes datos del negocio**: precios, licencia, garantía, horario, nota o número de reseñas, años de

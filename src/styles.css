@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @source "./build.mjs";
 @source "./app.js";
+/* Las herramientas de pruebas no son parte de la web: sin esto, Tailwind tomaría palabras de su código como clases. */
+@source not "../tools";
 
 @theme {
   --color-navy: #0d2238;
