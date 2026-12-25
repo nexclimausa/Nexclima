@@ -56,6 +56,5 @@ if (existsSync(logo)) {
     const info = await sharp(trimmed).resize({ height: h }).webp({ nearLossless: true, quality: 60, effort: 6 }).toFile(join(outDir, `logo-${h}.webp`));
     console.log(`logo-${h}.webp ${info.width}x${info.height} ${Math.round(info.size / 1024)} KB`);
   }
-  const fav = await sharp(trimmed).extract({ left: 0, top: 0, width: (await sharp(trimmed).metadata()).height, height: (await sharp(trimmed).metadata()).height }).resize(64, 64).png().toFile(join(root, 'public/favicon.png'));
-  console.log(`favicon.png ${fav.width}x${fav.height}`);
+  // El favicon se genera aparte: node src/favicon.mjs
 }
